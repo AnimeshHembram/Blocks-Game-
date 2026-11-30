@@ -55,7 +55,7 @@ jobs:
         run: npm run package:win
 
       - name: Keep a copy on the workflow run
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: prismfall-windows
           path: |
