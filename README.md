@@ -1,13 +1,29 @@
 # Prismfall
 
-### ▶ [Play in your browser](https://animeshhembram.github.io/Blocks-Game-/)
+A neon falling-block puzzle game. You can play it in your browser, or download it for your Windows PC or laptop.
 
-[![Play Prismfall](https://img.shields.io/badge/%E2%96%B6%20Play-in%20your%20browser-9d6bff?style=for-the-badge)](https://animeshhembram.github.io/Blocks-Game-/)
+| | |
+| --- | --- |
+| 🌐 **Play online** | **[▶ Play in your browser](https://animeshhembram.github.io/Blocks-Game-/)**. Nothing to install. Works on desktop and mobile. |
+| 💻 **Download for Windows** | **[⬇ Download the installer (.exe)](https://github.com/AnimeshHembram/Blocks-Game-/releases/latest/download/Prismfall-Setup-Windows.exe)**. Run it and the game installs and opens. |
+
+[![Play online](https://img.shields.io/badge/%E2%96%B6%20Play-in%20your%20browser-9d6bff?style=for-the-badge)](https://animeshhembram.github.io/Blocks-Game-/)
+[![Download for Windows](https://img.shields.io/badge/%E2%AC%87%20Download-for%20Windows-4f8bff?style=for-the-badge)](https://github.com/AnimeshHembram/Blocks-Game-/releases/latest/download/Prismfall-Setup-Windows.exe)
+
 [![Deploy web app](https://github.com/AnimeshHembram/Blocks-Game-/actions/workflows/deploy-web.yml/badge.svg)](https://github.com/AnimeshHembram/Blocks-Game-/actions/workflows/deploy-web.yml)
+[![Release desktop app](https://github.com/AnimeshHembram/Blocks-Game-/actions/workflows/release-desktop.yml/badge.svg)](https://github.com/AnimeshHembram/Blocks-Game-/actions/workflows/release-desktop.yml)
 
-No download or sign-up needed. It works on desktop and mobile browsers. In Chrome or Edge you can also choose **Install** to play it offline like an app.
+### Installing on Windows
 
-A neon falling-block puzzle game built with React, TypeScript, Vite and HTML5 Canvas. It runs as a web app that can be installed for offline play, and a downloadable desktop version is next. It has no backend, no login and no runtime dependencies beyond React.
+1. Download **[Prismfall-Setup-Windows.exe](https://github.com/AnimeshHembram/Blocks-Game-/releases/latest/download/Prismfall-Setup-Windows.exe)** and open it.
+2. If Windows shows **"Windows protected your PC"**, click **More info**, then **Run anyway**. The game isn't code-signed yet, so this is expected.
+3. Prismfall installs in a few seconds and opens. Next time, launch it from the Desktop or Start Menu shortcut.
+
+If you'd rather not install anything, the **[portable version](https://github.com/AnimeshHembram/Blocks-Game-/releases/latest/download/Prismfall-Portable-Windows.exe)** runs with a double-click. All versions are on the **[Releases page](https://github.com/AnimeshHembram/Blocks-Game-/releases/latest)**. You need Windows 10 or 11 (64-bit). No internet is needed to play, and you can uninstall it from **Settings → Apps** like any other app.
+
+---
+
+It's built with React, TypeScript, Vite and HTML5 Canvas, with no backend, no login and no accounts.
 
 ## Where it runs
 
@@ -16,7 +32,7 @@ Prismfall is built as **one shared game with a thin layer per platform**:
 | Target      | Status  | Output       | How people get it                                  |
 | ----------- | ------- | ------------ | -------------------------------------------------- |
 | **Web**     | ✅ Live  | `dist/web/`  | [Play in the browser](https://animeshhembram.github.io/Blocks-Game-/), or install it as a PWA |
-| **Desktop** | Planned | —            | Download an installer for Windows PC / laptop      |
+| **Desktop** | ✅ Live  | `release/`   | [Download the Windows installer](https://github.com/AnimeshHembram/Blocks-Game-/releases/latest/download/Prismfall-Setup-Windows.exe) or the portable `.exe` |
 
 ## Quick start (web)
 
@@ -52,6 +68,29 @@ One-time setup, already done for this repo: **Settings → Pages → Source: Dep
 
 **Anywhere else:** upload the contents of `dist/web/` to any static host, such as Netlify, Vercel, Cloudflare Pages or S3. Paths are relative, so sub-paths work. PWA install needs HTTPS, which all of these hosts provide.
 
+## Desktop app (Windows)
+
+The desktop version is the same game in an [Electron](https://www.electronjs.org/) window. The shell lives in `desktop/` and the desktop platform layer in `src/platform/desktop/`.
+
+| Script                 | What it does                                                        |
+| ---------------------- | ------------------------------------------------------------------- |
+| `npm run desktop`      | Build the desktop target and open it in an Electron window          |
+| `npm run build:desktop`| Build the game for desktop into `dist/desktop/`                     |
+| `npm run package:win`  | Build the Windows installer + portable `.exe` into `release/` (run on Windows) |
+
+**What desktop adds:** native fullscreen (Settings, **F11** or **Alt+Enter**), a **Quit** button, a remembered window size, position and fullscreen, one running copy at a time, and fully offline play. The game page runs sandboxed with no Node.js access. It only gets the small bridge in `desktop/preload.cjs`.
+
+### Releasing a new version
+
+Releases are built automatically by [`.github/workflows/release-desktop.yml`](.github/workflows/release-desktop.yml) on a Windows runner:
+
+```bash
+npm version patch        # 1.0.0 → 1.0.1: updates package.json and creates tag v1.0.1
+git push --follow-tags   # pushing the tag builds the .exe files and publishes the release
+```
+
+The files keep fixed names (`Prismfall-Setup-Windows.exe`, `Prismfall-Portable-Windows.exe`), so the download links in this README always point to the newest release.
+
 ## Project structure
 
 ```
@@ -73,13 +112,16 @@ src/
   platform/              PER-PLATFORM layer
     types.ts             The Platform interface every target implements
     PlatformContext.tsx  usePlatform() hook for UI code
-    web/                 Web: localStorage, PWA install prompt, service worker, Fullscreen API
-    desktop/             (next step)
+    shared/              Helpers used by more than one platform (localStorage store)
+    web/                 Web: PWA install prompt, service worker, Fullscreen API
+    desktop/             Desktop: native fullscreen + quit via the Electron bridge
   main.tsx               Entry: loads `@platform`, configures storage, renders the app
+desktop/                 Electron shell: main.cjs (window), preload.cjs (safe bridge), resources/ (app icons)
 public/                  Static files copied into the build (manifest, icons)
 index.html               Vite entry (+ redirect to dist/web when opened directly)
 vite.config.ts           Target selection, single-file inlining, service-worker generation
 dist/web/                Built web app (single index.html + sw.js + manifest + icons)
+.github/workflows/       deploy-web.yml (GitHub Pages) · release-desktop.yml (Windows installer)
 ```
 
 ### How platforms plug in

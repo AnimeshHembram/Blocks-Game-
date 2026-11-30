@@ -1,0 +1,78 @@
+# Builds the Windows desktop app and publishes it on the repo's Releases page.
+#
+# Triggered by pushing a version tag, e.g.:
+#   npm version patch          (bumps package.json and creates the tag, e.g. v1.0.1)
+#   git push --follow-tags
+# It can also be run by hand from the Actions tab ("Run workflow").
+#
+# Each release gets two files with fixed names, so these links always point
+# at the newest version:
+#   https://github.com/AnimeshHembram/Blocks-Game-/releases/latest/download/Prismfall-Setup-Windows.exe
+#   https://github.com/AnimeshHembram/Blocks-Game-/releases/latest/download/Prismfall-Portable-Windows.exe
+name: Release desktop app
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write # needed to create the release
+
+concurrency:
+  group: release-desktop-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      - name: Work out the release tag
+        id: tag
+        shell: bash
+        run: |
+          VERSION="v$(node -p "require('./package.json').version")"
+          if [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_REF_NAME" != "$VERSION" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $VERSION"
+            exit 1
+          fi
+          echo "name=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Build installer and portable app
+        run: npm run package:win
+
+      - name: Keep a copy on the workflow run
+        uses: actions/upload-artifact@v4
+        with:
+          name: prismfall-windows
+          path: |
+            release/Prismfall-Setup-Windows.exe
+            release/Prismfall-Portable-Windows.exe
+
+      - name: Publish GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.tag.outputs.name }}
+        run: |
+          FILES="release/Prismfall-Setup-Windows.exe release/Prismfall-Portable-Windows.exe"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" $FILES --clobber
+          else
+            gh release create "$TAG" $FILES --target "$GITHUB_SHA" --latest \
+              --title "Prismfall $TAG" \
+              --notes-file .github/release-notes.md
+          fi

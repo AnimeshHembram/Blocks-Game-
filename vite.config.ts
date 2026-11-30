@@ -145,12 +145,27 @@ self.addEventListener('fetch', (event) => {
 interface TargetOptions {
   /** Generate sw.js for offline play / PWA install. */
   serviceWorker: boolean;
+  /** Keep the PWA manifest / home-screen icon links in index.html. */
+  webAppMeta: boolean;
 }
 
 const TARGETS: Record<string, TargetOptions> = {
-  web: { serviceWorker: true },
-  // desktop: { serviceWorker: false },  ← added in the desktop step
+  web: { serviceWorker: true, webAppMeta: true },
+  desktop: { serviceWorker: false, webAppMeta: false }, // packaged by Electron (desktop/)
 };
+
+/** Drops browser-install tags (manifest, home-screen icon) from builds that aren't installed from a browser. */
+function stripWebAppMetaPlugin(): Plugin {
+  return {
+    name: 'prismfall-strip-web-app-meta',
+    apply: 'build',
+    transformIndexHtml: (html) =>
+      html
+        .replace(/\s*<link rel="manifest"[^>]*>/, '')
+        .replace(/\s*<link rel="apple-touch-icon"[^>]*>/, '')
+        .replace(/\s*<meta name="(apple-mobile-web-app-[a-z-]+|mobile-web-app-capable)"[^>]*>/g, ''),
+  };
+}
 
 export default defineConfig(({ mode }) => {
   const target = mode in TARGETS ? mode : 'web';
@@ -160,7 +175,12 @@ export default defineConfig(({ mode }) => {
   return {
     // Relative base so the build works from any static host, a sub-path, or a local file.
     base: './',
-    plugins: [react(), inlineAssetsPlugin(), ...(options.serviceWorker ? [serviceWorkerPlugin()] : [])],
+    plugins: [
+      react(),
+      inlineAssetsPlugin(),
+      ...(options.serviceWorker ? [serviceWorkerPlugin()] : []),
+      ...(options.webAppMeta ? [] : [stripWebAppMetaPlugin()]),
+    ],
     resolve: {
       alias: {
         '@platform': resolve(root, `src/platform/${target}/index.ts`),

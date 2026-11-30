@@ -2,27 +2,81 @@
   "name": "prismfall",
   "private": true,
   "version": "1.0.0",
-  "description": "Prismfall \u2014 a neon falling-block puzzle game. React + TypeScript + Canvas, installable PWA.",
+  "description": "Prismfall — a neon falling-block puzzle game for the web and Windows desktop.",
   "type": "module",
   "scripts": {
     "dev": "vite --mode web",
     "build": "npm run build:web",
     "build:web": "tsc -b && vite build --mode web",
+    "build:desktop": "tsc -b && vite build --mode desktop",
     "preview": "vite preview --mode web",
+    "desktop": "npm run build:desktop && electron .",
+    "package:win": "npm run build:desktop && electron-builder --win --publish never",
     "typecheck": "tsc -b",
     "test": "vitest run"
-  },
-  "dependencies": {
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "typescript": "~5.9.3",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
+  },
+  "author": "Animesh Hembram",
+  "homepage": "https://animeshhembram.github.io/Blocks-Game-/",
+  "main": "desktop/main.cjs",
+  "build": {
+    "appId": "io.github.animeshhembram.prismfall",
+    "productName": "Prismfall",
+    "copyright": "© 2026 Animesh Hembram",
+    "directories": {
+      "output": "release",
+      "buildResources": "desktop/resources"
+    },
+    "files": [
+      "desktop/main.cjs",
+      "desktop/preload.cjs",
+      "desktop/resources/icon.png",
+      "dist/desktop/index.html",
+      "dist/desktop/icons/icon.svg",
+      "package.json"
+    ],
+    "win": {
+      "icon": "desktop/resources/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Prismfall",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Prismfall-Setup-Windows.exe"
+    },
+    "portable": {
+      "artifactName": "Prismfall-Portable-Windows.exe"
+    },
+    "publish": null
   }
 }
