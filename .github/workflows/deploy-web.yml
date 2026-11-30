@@ -1,0 +1,52 @@
+# Builds the web app and publishes it to GitHub Pages on every push to main.
+# Live at: https://animeshhembram.github.io/Blocks-Game-/
+#
+# The built site (dist/web) is pushed to the `gh-pages` branch, which GitHub
+# Pages serves. One-time repo setting: Settings → Pages → Source:
+# "Deploy from a branch", branch `gh-pages`, folder `/ (root)`.
+name: Deploy web app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write # needed to push the gh-pages branch
+
+concurrency:
+  group: deploy-web
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      - name: Build web app
+        run: npm run build
+
+      - name: Publish dist/web to gh-pages
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd dist/web
+          touch .nojekyll # serve files as-is, no Jekyll processing
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Deploy web app from ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages

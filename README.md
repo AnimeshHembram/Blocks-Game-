@@ -1,5 +1,12 @@
 # Prismfall
 
+### ▶ [Play in your browser](https://animeshhembram.github.io/Blocks-Game-/)
+
+[![Play Prismfall](https://img.shields.io/badge/%E2%96%B6%20Play-in%20your%20browser-9d6bff?style=for-the-badge)](https://animeshhembram.github.io/Blocks-Game-/)
+[![Deploy web app](https://github.com/AnimeshHembram/Blocks-Game-/actions/workflows/deploy-web.yml/badge.svg)](https://github.com/AnimeshHembram/Blocks-Game-/actions/workflows/deploy-web.yml)
+
+No download or sign-up needed. It works on desktop and mobile browsers. In Chrome or Edge you can also choose **Install** to play it offline like an app.
+
 A neon falling-block puzzle game built with React, TypeScript, Vite and HTML5 Canvas. It runs as a web app that can be installed for offline play, and a downloadable desktop version is next. It has no backend, no login and no runtime dependencies beyond React.
 
 ## Where it runs
@@ -8,7 +15,7 @@ Prismfall is built as **one shared game with a thin layer per platform**:
 
 | Target      | Status  | Output       | How people get it                                  |
 | ----------- | ------- | ------------ | -------------------------------------------------- |
-| **Web**     | ✅ Ready | `dist/web/`  | Open the URL in a browser, or install it as a PWA  |
+| **Web**     | ✅ Live  | `dist/web/`  | [Play in the browser](https://animeshhembram.github.io/Blocks-Game-/), or install it as a PWA |
 | **Desktop** | Planned | —            | Download an installer for Windows PC / laptop      |
 
 ## Quick start (web)
@@ -39,20 +46,11 @@ The root `index.html` is the Vite source entry. When it's opened without `npm ru
 
 ## Deploying the web app
 
-Upload the contents of `dist/web/` to any static host: Netlify, Vercel, Cloudflare Pages, GitHub Pages or S3. Paths are relative, so a sub-path such as `username.github.io/prismfall/` works too. PWA install needs HTTPS, which all of these hosts provide.
+**Automatic:** every push to `main` runs [`.github/workflows/deploy-web.yml`](.github/workflows/deploy-web.yml). It installs dependencies, runs the tests, builds the app and publishes `dist/web/` to the `gh-pages` branch. GitHub Pages serves that branch at **https://animeshhembram.github.io/Blocks-Game-/**.
 
-## Controls
+One-time setup, already done for this repo: **Settings → Pages → Source: Deploy from a branch → `gh-pages` / `(root)`**.
 
-| Desktop      | Action                     |
-| ------------ | -------------------------- |
-| ← / →        | Move                       |
-| ↓            | Soft drop                  |
-| Space        | Hard drop                  |
-| ↑ or X       | Rotate clockwise           |
-| Z            | Rotate counter-clockwise   |
-| P or Esc     | Pause / resume             |
-
-On touch devices the board gets on-screen buttons. Holding left, right or down repeats the move. The layout adapts to portrait and landscape.
+**Anywhere else:** upload the contents of `dist/web/` to any static host, such as Netlify, Vercel, Cloudflare Pages or S3. Paths are relative, so sub-paths work. PWA install needs HTTPS, which all of these hosts provide.
 
 ## Project structure
 
