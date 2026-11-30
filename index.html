@@ -13,6 +13,18 @@
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <title>Prismfall</title>
+    <!-- dev-redirect:start -->
+    <script>
+      // This file is the source entry used by `npm run dev`. If it is opened
+      // any other way (double-click, Live Server, a plain static server), the
+      // TypeScript source can't run, so jump to the ready-to-play build.
+      (function () {
+        // Vite injects its client script at the top of <head> in dev.
+        var viteDev = document.querySelector('script[src*="@vite/client"]');
+        if (!viteDev) location.replace('./dist/index.html');
+      })();
+    </script>
+    <!-- dev-redirect:end -->
   </head>
   <body>
     <div id="root"></div>

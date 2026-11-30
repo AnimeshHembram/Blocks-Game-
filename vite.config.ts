@@ -5,6 +5,53 @@ import { readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 /**
+ * Inlines the JS and CSS bundles into dist/index.html so the built game is a
+ * single self-contained file. It then works from a double-click (file://),
+ * VS Code Live Server, or any static host — no module loading across files.
+ */
+function inlineAssetsPlugin(): Plugin {
+  return {
+    name: 'prismfall-inline-assets',
+    apply: 'build',
+    enforce: 'post',
+    // The root index.html carries a small redirect for people who open it
+    // without the dev server; the built page must not include it.
+    transformIndexHtml: {
+      order: 'pre',
+      handler: (html) => html.replace(/<!-- dev-redirect:start -->[\s\S]*?<!-- dev-redirect:end -->\s*/, ''),
+    },
+    generateBundle(_options, bundle) {
+      const html = bundle['index.html'];
+      if (!html || html.type !== 'asset') return;
+      let source = String(html.source);
+
+      for (const [fileName, output] of Object.entries(bundle)) {
+        if (fileName.endsWith('.js') && output.type === 'chunk') {
+          const re = new RegExp(`<script[^>]*src="\\.?/?${escapeRegExp(fileName)}"[^>]*></script>`);
+          if (!re.test(source)) continue;
+          const code = output.code.replace(/<\/script/gi, '<\\/script');
+          source = source.replace(re, () => '');
+          // Module scripts run after parsing, so putting it at the end of <body> keeps the same order.
+          source = source.replace('</body>', () => `<script type="module">\n${code}\n</script>\n</body>`);
+          delete bundle[fileName];
+        } else if (fileName.endsWith('.css') && output.type === 'asset') {
+          const re = new RegExp(`<link[^>]*href="\\.?/?${escapeRegExp(fileName)}"[^>]*>`);
+          if (!re.test(source)) continue;
+          const css = String(output.source).replace(/<\/style/gi, '<\\/style');
+          source = source.replace(re, () => `<style>\n${css}\n</style>`);
+          delete bundle[fileName];
+        }
+      }
+      html.source = source;
+    },
+  };
+}
+
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
  * Generates `sw.js` at build time with a precache list of every emitted asset
  * (hashed JS/CSS + public files). No runtime dependency, no Workbox.
  */
@@ -20,6 +67,7 @@ function serviceWorkerPlugin(): Plugin {
   return {
     name: 'prismfall-service-worker',
     apply: 'build',
+    enforce: 'post',
     generateBundle(_options, bundle) {
       const files = new Set<string>(['./', './index.html']);
       for (const fileName of Object.keys(bundle)) files.add(`./${fileName}`);
@@ -87,7 +135,7 @@ self.addEventListener('fetch', (event) => {
 export default defineConfig({
   // Relative base so the build works from any static host or sub-path (GitHub Pages, Netlify, etc.).
   base: './',
-  plugins: [react(), serviceWorkerPlugin()],
+  plugins: [react(), inlineAssetsPlugin(), serviceWorkerPlugin()],
   build: {
     target: 'es2022',
   },

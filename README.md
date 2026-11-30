@@ -17,7 +17,17 @@ npm run dev        # http://localhost:5173
 | `npm test`          | Run the game-engine unit tests (Vitest)        |
 | `npm run typecheck` | TypeScript only                                |
 
-> The service worker only runs in production builds. To test install and offline mode, run `npm run build && npm run preview`.
+### Preview without the dev server
+
+`npm run build` produces **`dist/index.html`, a single self-contained file** with the JS and CSS inlined. You can open it in any of these ways:
+
+- Double-click `dist/index.html` (or the root `index.html`, which forwards to it)
+- Open the project folder with VS Code **Live Server**. It forwards to `dist/` automatically.
+- Upload the `dist/` folder to any static host
+
+The root `index.html` is the Vite source entry. When it's opened without `npm run dev`, a small script sends the browser to `dist/index.html`. That script is removed from the build output. After you change the code, run `npm run build` again to refresh `dist/`.
+
+> Install and offline mode need the page served over http(s). Browsers don't run service workers from a double-clicked file. To test them, use `npm run preview` or a deployed copy.
 
 ## Deploying
 
@@ -59,7 +69,7 @@ src/
 public/
   manifest.webmanifest  PWA manifest
   icons/                Original app icons (SVG + PNG, including maskable)
-vite.config.ts          Includes a tiny plugin that generates sw.js with a precache list
+vite.config.ts          Two small build plugins: inline JS/CSS into one index.html, generate sw.js
 ```
 
 ### Architecture notes
