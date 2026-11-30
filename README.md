@@ -1,37 +1,45 @@
 # Prismfall
 
-A neon falling-block puzzle game for the browser. Built with React, TypeScript, Vite and HTML5 Canvas, and installable as an offline-capable PWA. It has no backend, no login and no runtime dependencies beyond React.
+A neon falling-block puzzle game built with React, TypeScript, Vite and HTML5 Canvas. It runs as a web app that can be installed for offline play, and a downloadable desktop version is next. It has no backend, no login and no runtime dependencies beyond React.
 
-## Quick start
+## Where it runs
+
+Prismfall is built as **one shared game with a thin layer per platform**:
+
+| Target      | Status  | Output       | How people get it                                  |
+| ----------- | ------- | ------------ | -------------------------------------------------- |
+| **Web**     | ✅ Ready | `dist/web/`  | Open the URL in a browser, or install it as a PWA  |
+| **Desktop** | Planned | —            | Download an installer for Windows PC / laptop      |
+
+## Quick start (web)
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
+npm run dev          # http://localhost:5173
 ```
 
-| Script              | What it does                                   |
-| ------------------- | ---------------------------------------------- |
-| `npm run dev`       | Dev server with hot reload                     |
-| `npm run build`     | Type-check + production build into `dist/`     |
-| `npm run preview`   | Serve the production build locally             |
-| `npm test`          | Run the game-engine unit tests (Vitest)        |
-| `npm run typecheck` | TypeScript only                                |
+| Script              | What it does                                         |
+| ------------------- | ---------------------------------------------------- |
+| `npm run dev`       | Web dev server with hot reload                       |
+| `npm run build`     | Type-check and build the web app into `dist/web/`    |
+| `npm run preview`   | Serve the web build locally (test install + offline) |
+| `npm test`          | Run the game-engine unit tests (Vitest)              |
+| `npm run typecheck` | TypeScript only                                      |
 
 ### Preview without the dev server
 
-`npm run build` produces **`dist/index.html`, a single self-contained file** with the JS and CSS inlined. You can open it in any of these ways:
+`dist/web/index.html` is a **single self-contained file** with the JS and CSS inlined. You can open it in any of these ways:
 
-- Double-click `dist/index.html` (or the root `index.html`, which forwards to it)
-- Open the project folder with VS Code **Live Server**. It forwards to `dist/` automatically.
-- Upload the `dist/` folder to any static host
+- Double-click `dist/web/index.html`, or the root `index.html`, which forwards to it
+- Open the project folder with VS Code **Live Server**. It forwards to `dist/web/` automatically.
 
-The root `index.html` is the Vite source entry. When it's opened without `npm run dev`, a small script sends the browser to `dist/index.html`. That script is removed from the build output. After you change the code, run `npm run build` again to refresh `dist/`.
+The root `index.html` is the Vite source entry. When it's opened without `npm run dev`, a small script sends the browser to `dist/web/index.html`. That script is removed from the build. After you change the code, run `npm run build` to refresh `dist/web/`.
 
-> Install and offline mode need the page served over http(s). Browsers don't run service workers from a double-clicked file. To test them, use `npm run preview` or a deployed copy.
+> Install and offline mode need the page served over http(s). Browsers don't run service workers from a double-clicked file. Use `npm run preview` or a deployed copy to test them.
 
-## Deploying
+## Deploying the web app
 
-`npm run build` outputs a static site in `dist/`. Upload it to any static host: Netlify, Vercel, Cloudflare Pages, GitHub Pages or S3. Asset paths are relative (`base: './'`), so the build also works from a sub-path such as `username.github.io/prismfall/`. PWA install needs HTTPS, which all of these hosts provide.
+Upload the contents of `dist/web/` to any static host: Netlify, Vercel, Cloudflare Pages, GitHub Pages or S3. Paths are relative, so a sub-path such as `username.github.io/prismfall/` works too. PWA install needs HTTPS, which all of these hosts provide.
 
 ## Controls
 
@@ -50,34 +58,45 @@ On touch devices the board gets on-screen buttons. Holding left, right or down r
 
 ```
 src/
-  game/                 Framework-free game core
-    engine.ts           Rules: movement, rotation + wall kicks, gravity, lock delay,
-                        line clears, scoring, levels, game over. Emits events.
-    pieces.ts           Shape matrices, pre-computed rotations, kick tables
-    randomizer.ts       7-bag randomizer
-    renderer.ts         Canvas renderer: sprite cache, tweens, particles, clear FX
-    input.ts            Keyboard + touch → actions, with DAS/ARR auto-repeat
-    controller.ts       Owns the requestAnimationFrame loop and wires it all together
-    audio.ts            Synthesized Web Audio sound effects (no audio files)
-    storage.ts          LocalStorage for settings and records
-    constants.ts        Board size, palette, timings, scoring
-    engine.test.ts      Unit tests for the rules
-  screens/              Main menu, How to Play, Settings, Game
-  components/           HUD cards, next preview, overlays, touch controls, logo
-  styles/global.css     All styling (dark arcade theme, responsive layouts)
-  pwa.ts                Service worker registration + install prompt
-public/
-  manifest.webmanifest  PWA manifest
-  icons/                Original app icons (SVG + PNG, including maskable)
-vite.config.ts          Two small build plugins: inline JS/CSS into one index.html, generate sw.js
+  game/                  SHARED — framework-free game core
+    engine.ts            Rules: movement, rotation + wall kicks, gravity, lock delay,
+                         line clears, scoring, levels, game over. Emits events.
+    pieces.ts            Shape matrices, pre-computed rotations, kick tables
+    randomizer.ts        7-bag randomizer
+    renderer.ts          Canvas renderer: sprite cache, tweens, particles, clear FX
+    input.ts             Keyboard + touch → actions, with DAS/ARR auto-repeat
+    controller.ts        Owns the requestAnimationFrame loop
+    audio.ts             Synthesized Web Audio sound effects (no audio files)
+    storage.ts           Settings + records, saved through the platform's store
+    constants.ts         Board size, palette, timings, scoring
+    engine.test.ts       Unit tests for the rules
+  screens/ components/   SHARED — React UI (menu, settings, game, overlays, touch controls)
+  styles/global.css      SHARED — all styling
+  platform/              PER-PLATFORM layer
+    types.ts             The Platform interface every target implements
+    PlatformContext.tsx  usePlatform() hook for UI code
+    web/                 Web: localStorage, PWA install prompt, service worker, Fullscreen API
+    desktop/             (next step)
+  main.tsx               Entry: loads `@platform`, configures storage, renders the app
+public/                  Static files copied into the build (manifest, icons)
+index.html               Vite entry (+ redirect to dist/web when opened directly)
+vite.config.ts           Target selection, single-file inlining, service-worker generation
+dist/web/                Built web app (single index.html + sw.js + manifest + icons)
 ```
+
+### How platforms plug in
+
+- **The shared code never touches platform APIs.** Saving data, installing, fullscreen and quitting all go through the `Platform` interface in `src/platform/types.ts`. UI code gets it from `usePlatform()`.
+- **Features show up only where they exist.** `install`, `fullscreen` and `quit` are optional. The menu shows **Install App** only when the platform can install itself, and a **Quit** button only when it can close itself (desktop). Settings shows **Fullscreen** only when it's supported.
+- **The target is picked at build time.** `vite build --mode <target>` points the `@platform` alias at `src/platform/<target>/` and writes to `dist/<target>/`. Per-target build options, such as whether to generate a service worker, live in the `TARGETS` table in `vite.config.ts`.
+- **Adding a target** means adding `src/platform/<target>/index.ts` that exports a `Platform`, an entry in `TARGETS`, and a `build:<target>` script.
 
 ### Architecture notes
 
-- **Logic and rendering are separate.** `GameEngine` is plain TypeScript. It is advanced with `update(dt)` and reports what happened through events. The renderer reads engine state each frame and never changes it.
-- **React doesn't re-render during play.** The canvas loop runs outside React. Components only update when HUD text changes (score, level, lines, next piece, status).
-- **Smooth movement on a grid.** The engine stays on whole grid cells. The renderer eases the visible piece toward its real cell, animates rotations, and adds the landing flash, hard-drop trail, line-clear dissolve and particles.
-- **Offline.** At build time the service worker precaches every emitted file. Page loads try the network first and fall back to the cached copy. Hashed assets are served cache-first.
+- **Logic and rendering are separate.** `GameEngine` is plain TypeScript, advanced with `update(dt)`, and reports what happened through events. The renderer reads engine state each frame and never changes it.
+- **React doesn't re-render during play.** The canvas loop runs outside React. Components only update when HUD text changes.
+- **Smooth movement on a grid.** The engine stays on whole grid cells. The renderer eases the visible piece toward its real cell and adds rotation tweens, landing flashes, hard-drop trails, line-clear dissolves and particles.
+- **Offline (web).** The service worker precaches every built file. Its cache version comes from the file contents, so each new build replaces the old cache.
 
 ## Gameplay details
 
@@ -88,6 +107,6 @@ vite.config.ts          Two small build plugins: inline JS/CSS into one index.ht
 - Lock delay of 500 ms. Moving or rotating resets it, up to 15 times per piece.
 - Score: 100 / 300 / 500 / 800 × level for 1–4 lines, plus 1 point per soft-dropped row and 2 per hard-dropped row
 - Level goes up every 10 lines, and the fall speed follows a curve that gets faster each level
-- Settings: sound, volume, ghost piece, particles, grid lines, starting level
+- Settings: sound, volume, ghost piece, particles, grid lines, starting level, and fullscreen where supported
 - Records (best score, most lines, top level, games played) are saved in LocalStorage
 - Auto-pauses when the tab is hidden, and respects `prefers-reduced-motion`

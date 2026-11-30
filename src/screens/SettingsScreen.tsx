@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { Settings } from '../game/storage';
+import { usePlatform } from '../platform/PlatformContext';
 import { BackIcon } from './HowToPlay';
 
 interface Props {
@@ -9,6 +10,9 @@ interface Props {
 }
 
 export function SettingsScreen({ settings, onChange, onBack }: Props) {
+  const { fullscreen } = usePlatform();
+  const [isFullscreen, setIsFullscreen] = useState(() => fullscreen?.isActive() ?? false);
+  useEffect(() => fullscreen?.onChange(setIsFullscreen), [fullscreen]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.code === 'Escape' && onBack();
     window.addEventListener('keydown', onKey);
@@ -52,6 +56,9 @@ export function SettingsScreen({ settings, onChange, onBack }: Props) {
             onChange={(particles) => onChange({ particles })}
           />
           <Toggle label="Grid lines" checked={settings.grid} onChange={(grid) => onChange({ grid })} />
+          {fullscreen && (
+            <Toggle label="Fullscreen" checked={isFullscreen} onChange={() => void fullscreen.toggle()} />
+          )}
           <div className="setting-row">
             <span>
               Starting level

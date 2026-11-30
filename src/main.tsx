@@ -1,13 +1,20 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+// `@platform` points at src/platform/<target> — chosen at build time (see vite.config.ts).
+import platform from '@platform';
 import App from './App';
-import { registerServiceWorker } from './pwa';
+import { configureStorage } from './game/storage';
+import { PlatformProvider } from './platform/PlatformContext';
 import './styles/global.css';
+
+platform.init();
+configureStorage(platform.storage);
+document.documentElement.dataset.platform = platform.id;
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <PlatformProvider platform={platform}>
+      <App />
+    </PlatformProvider>
   </StrictMode>
 );
-
-registerServiceWorker();

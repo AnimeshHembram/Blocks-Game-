@@ -340,12 +340,24 @@ p {
   font-variant-numeric: tabular-nums;
 }
 
-.menu-hint {
+.menu-footer {
   position: absolute;
-  bottom: calc(18px + var(--safe-bottom));
+  left: 0;
+  right: 0;
+  bottom: calc(16px + var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
   font-size: 12px;
-  color: rgba(141, 144, 184, 0.7);
   letter-spacing: 0.08em;
+  color: rgba(141, 144, 184, 0.7);
+  pointer-events: none;
+}
+
+.menu-version {
+  font-size: 11px;
+  color: rgba(141, 144, 184, 0.45);
 }
 
 @media (hover: none) and (pointer: coarse) {

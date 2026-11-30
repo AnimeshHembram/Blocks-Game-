@@ -1,5 +1,26 @@
+import type { KeyValueStore } from '../platform/types';
 import { MAX_LEVEL } from './constants';
 import type { GameStats } from './types';
+
+/**
+ * Where settings and records are kept. Each platform supplies its own store
+ * (localStorage on the web) via `configureStorage` at startup; until then an
+ * in-memory store is used, which also keeps unit tests independent of a browser.
+ */
+let backend: KeyValueStore = createMemoryStore();
+
+export function configureStorage(store: KeyValueStore): void {
+  backend = store;
+}
+
+function createMemoryStore(): KeyValueStore {
+  const data = new Map<string, string>();
+  return {
+    get: (key) => data.get(key) ?? null,
+    set: (key, value) => void data.set(key, value),
+    remove: (key) => void data.delete(key),
+  };
+}
 
 export interface Settings {
   sound: boolean;
@@ -33,7 +54,7 @@ const RECORDS_KEY = 'prismfall:records:v1';
 
 function read<T extends object>(key: string, fallback: T): T {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = backend.get(key);
     if (!raw) return { ...fallback };
     const parsed = JSON.parse(raw) as Partial<T>;
     return { ...fallback, ...parsed };
@@ -44,9 +65,9 @@ function read<T extends object>(key: string, fallback: T): T {
 
 function write(key: string, value: unknown): void {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    backend.set(key, JSON.stringify(value));
   } catch {
-    /* storage full or unavailable (private mode) — the game still works */
+    /* storage full or unavailable — the game still works */
   }
 }
 

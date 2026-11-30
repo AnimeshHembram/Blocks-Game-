@@ -2,7 +2,8 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { createHash } from 'node:crypto';
 import { readdirSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, resolve } from 'node:path';
+import pkg from './package.json' with { type: 'json' };
 
 /**
  * Inlines the JS and CSS bundles into dist/index.html so the built game is a
@@ -74,7 +75,12 @@ function serviceWorkerPlugin(): Plugin {
       for (const fileName of listPublic(publicDir)) files.add(`./${fileName}`);
 
       const assets = [...files].sort();
-      const version = createHash('sha256').update(assets.join('|')).digest('hex').slice(0, 12);
+      // Version from file *contents*, so any change to the game ships a new cache.
+      const hash = createHash('sha256').update(assets.join('|'));
+      for (const output of Object.values(bundle)) {
+        hash.update(output.type === 'chunk' ? output.code : output.source);
+      }
+      const version = hash.digest('hex').slice(0, 12);
 
       const source = `/* Prismfall service worker — generated at build time. */
 const CACHE = 'prismfall-${version}';
@@ -132,11 +138,41 @@ self.addEventListener('fetch', (event) => {
   };
 }
 
-export default defineConfig({
-  // Relative base so the build works from any static host or sub-path (GitHub Pages, Netlify, etc.).
-  base: './',
-  plugins: [react(), inlineAssetsPlugin(), serviceWorkerPlugin()],
-  build: {
-    target: 'es2022',
-  },
+// ── Build targets ────────────────────────────────────────────────────────────
+// Every place the game runs is a "target". The game and UI are shared; each
+// target supplies its own platform layer in src/platform/<target>/ and its own
+// build options here. Pick one with `--mode <target>` (default: web).
+interface TargetOptions {
+  /** Generate sw.js for offline play / PWA install. */
+  serviceWorker: boolean;
+}
+
+const TARGETS: Record<string, TargetOptions> = {
+  web: { serviceWorker: true },
+  // desktop: { serviceWorker: false },  ← added in the desktop step
+};
+
+export default defineConfig(({ mode }) => {
+  const target = mode in TARGETS ? mode : 'web';
+  const options = TARGETS[target];
+  const root = process.cwd();
+
+  return {
+    // Relative base so the build works from any static host, a sub-path, or a local file.
+    base: './',
+    plugins: [react(), inlineAssetsPlugin(), ...(options.serviceWorker ? [serviceWorkerPlugin()] : [])],
+    resolve: {
+      alias: {
+        '@platform': resolve(root, `src/platform/${target}/index.ts`),
+      },
+    },
+    define: {
+      __APP_VERSION__: JSON.stringify(pkg.version),
+    },
+    build: {
+      target: 'es2022',
+      outDir: `dist/${target}`,
+      emptyOutDir: true,
+    },
+  };
 });

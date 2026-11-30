@@ -3,7 +3,7 @@ import type { Screen } from '../App';
 import { FallingBackdrop } from '../components/FallingBackdrop';
 import { Logo } from '../components/Logo';
 import type { Records } from '../game/storage';
-import { onInstallAvailability, promptInstall } from '../pwa';
+import { usePlatform } from '../platform/PlatformContext';
 
 interface Props {
   records: Records;
@@ -11,8 +11,9 @@ interface Props {
 }
 
 export function MainMenu({ records, onNavigate }: Props) {
+  const platform = usePlatform();
   const [canInstall, setCanInstall] = useState(false);
-  useEffect(() => onInstallAvailability(setCanInstall), []);
+  useEffect(() => platform.install?.onAvailability(setCanInstall), [platform]);
 
   // Enter starts a game straight from the menu.
   useEffect(() => {
@@ -46,8 +47,13 @@ export function MainMenu({ records, onNavigate }: Props) {
             Settings
           </button>
           {canInstall && (
-            <button className="btn btn-ghost btn-install" onClick={() => void promptInstall()}>
+            <button className="btn btn-ghost btn-install" onClick={() => void platform.install?.prompt()}>
               Install App
+            </button>
+          )}
+          {platform.quit && (
+            <button className="btn btn-ghost" onClick={platform.quit}>
+              Quit
             </button>
           )}
         </nav>
@@ -69,7 +75,12 @@ export function MainMenu({ records, onNavigate }: Props) {
           </dl>
         )}
       </div>
-      <p className="menu-hint">Press Enter to play</p>
+      <footer className="menu-footer">
+        <span className="menu-hint">Press Enter to play</span>
+        <span className="menu-version">
+          v{platform.version} · {platform.label}
+        </span>
+      </footer>
     </main>
   );
 }
