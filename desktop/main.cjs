@@ -54,7 +54,7 @@ function createWindow() {
     minHeight: 640,
     title: 'Prismfall',
     icon: ICON,
-    backgroundColor: '#07081a',
+    backgroundColor: '#c9ccc4',
     show: false,
     autoHideMenuBar: true,
     webPreferences: {

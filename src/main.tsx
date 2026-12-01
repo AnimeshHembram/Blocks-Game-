@@ -5,7 +5,10 @@ import platform from '@platform';
 import App from './App';
 import { configureStorage } from './game/storage';
 import { PlatformProvider } from './platform/PlatformContext';
-import './styles/global.css';
+import './styles/fonts.css';
+import './styles/base.css';
+import './themes/pocket/pocket.css';
+import './themes/toy/toy.css';
 
 platform.init();
 configureStorage(platform.storage);

@@ -2,6 +2,7 @@ import { sound } from './audio';
 import { GameEngine } from './engine';
 import { InputController, type Action } from './input';
 import { Renderer, type RenderOptions } from './renderer';
+import type { BoardSkin } from '../themes/types';
 import type { GameEvent, GameEventListener } from './types';
 
 /** Longest step we simulate in one frame — avoids huge jumps after a stall. */
@@ -20,9 +21,9 @@ export class GameController {
   private lastTime = 0;
   private cleanups: (() => void)[] = [];
 
-  constructor(canvas: HTMLCanvasElement, options: RenderOptions & { startLevel: number }) {
+  constructor(canvas: HTMLCanvasElement, options: RenderOptions & { startLevel: number }, skin: BoardSkin) {
     this.engine = new GameEngine({ startLevel: options.startLevel });
-    this.renderer = new Renderer(canvas, this.engine, options);
+    this.renderer = new Renderer(canvas, this.engine, options, skin);
     this.input = new InputController(this.engine, () => this.togglePause());
 
     this.cleanups.push(this.engine.on((e) => this.renderer.handleEvent(e)));

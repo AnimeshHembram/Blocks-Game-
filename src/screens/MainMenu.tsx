@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import type { Screen } from '../App';
-import { FallingBackdrop } from '../components/FallingBackdrop';
-import { Logo } from '../components/Logo';
+import { ThemeLogo } from '../components/ThemeLogo';
 import type { Records } from '../game/storage';
 import { usePlatform } from '../platform/PlatformContext';
+import { formatNumber } from '../themes';
+import { useTheme } from '../themes/ThemeContext';
 
 interface Props {
   records: Records;
@@ -12,83 +13,51 @@ interface Props {
 
 export function MainMenu({ records, onNavigate }: Props) {
   const platform = usePlatform();
+  const { theme } = useTheme();
   const [canInstall, setCanInstall] = useState(false);
   useEffect(() => platform.install?.onAvailability(setCanInstall), [platform]);
 
-  // Enter starts a game straight from the menu.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.code === 'Enter' && document.activeElement === document.body) onNavigate('game');
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onNavigate]);
-
   return (
     <main className="screen menu">
-      <FallingBackdrop />
-      <div className="menu-card">
-        <Logo />
-        <p className="tagline">Stack the light. Clear the lines.</p>
+      <ThemeLogo />
 
-        <div className="best-chip" aria-label="Best score">
-          <span className="best-chip-label">Best</span>
-          <span className="best-chip-value">{records.bestScore.toLocaleString()}</span>
-        </div>
+      <p className="menu-best">
+        <span className="menu-best-label">Best</span>
+        <span className="menu-best-value num">{formatNumber(theme.id, records.bestScore)}</span>
+      </p>
 
-        <nav className="menu-actions">
-          <button className="btn btn-primary btn-lg" onClick={() => onNavigate('game')} autoFocus>
-            <PlayIcon /> Play
+      <nav className="menu-list" aria-label="Main menu">
+        <button className="menu-item menu-item-primary" data-nav onClick={() => onNavigate('game')} autoFocus>
+          Play
+        </button>
+        <button className="menu-item" data-nav onClick={() => onNavigate('howto')}>
+          How to play
+        </button>
+        <button className="menu-item" data-nav onClick={() => onNavigate('settings')}>
+          Settings
+        </button>
+        {canInstall && (
+          <button className="menu-item" data-nav onClick={() => void platform.install?.prompt()}>
+            Install app
           </button>
-          <button className="btn btn-ghost" onClick={() => onNavigate('howto')}>
-            How to Play
-          </button>
-          <button className="btn btn-ghost" onClick={() => onNavigate('settings')}>
-            Settings
-          </button>
-          {canInstall && (
-            <button className="btn btn-ghost btn-install" onClick={() => void platform.install?.prompt()}>
-              Install App
-            </button>
-          )}
-          {platform.quit && (
-            <button className="btn btn-ghost" onClick={platform.quit}>
-              Quit
-            </button>
-          )}
-        </nav>
-
-        {records.gamesPlayed > 0 && (
-          <dl className="menu-records">
-            <div>
-              <dt>Games</dt>
-              <dd>{records.gamesPlayed}</dd>
-            </div>
-            <div>
-              <dt>Most lines</dt>
-              <dd>{records.bestLines}</dd>
-            </div>
-            <div>
-              <dt>Top level</dt>
-              <dd>{records.bestLevel}</dd>
-            </div>
-          </dl>
         )}
-      </div>
-      <footer className="menu-footer">
-        <span className="menu-hint">Press Enter to play</span>
-        <span className="menu-version">
-          v{platform.version} · {platform.label}
-        </span>
-      </footer>
-    </main>
-  );
-}
+        {platform.quit && (
+          <button className="menu-item" data-nav onClick={platform.quit}>
+            Quit
+          </button>
+        )}
+      </nav>
 
-function PlayIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z" fill="currentColor" />
-    </svg>
+      {records.gamesPlayed > 0 && (
+        <p className="menu-records">
+          {records.gamesPlayed} {records.gamesPlayed === 1 ? 'game' : 'games'}, best run {records.bestLines} lines to level{' '}
+          {records.bestLevel}
+        </p>
+      )}
+
+      <p className="menu-version">
+        Version {platform.version}, {platform.label.toLowerCase()}
+      </p>
+    </main>
   );
 }

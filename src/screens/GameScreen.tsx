@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { NextPreview } from '../components/NextPreview';
 import { GameOverOverlay, PauseOverlay } from '../components/Overlays';
-import { StatCard } from '../components/StatCard';
-import { TouchControls } from '../components/TouchControls';
 import { GameController } from '../game/controller';
 import { recordGame, type Records, type Settings } from '../game/storage';
 import type { GameStats, GameStatus, PieceType } from '../game/types';
+import { formatNumber } from '../themes';
+import { useTheme } from '../themes/ThemeContext';
 
 interface Props {
   settings: Settings;
@@ -21,8 +21,10 @@ export interface GameResult {
 }
 
 export function GameScreen({ settings, records, onRecords, onExit }: Props) {
+  const { theme, skin } = useTheme();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
   const ctrlRef = useRef<GameController | null>(null);
 
   const [stats, setStats] = useState<GameStats>({ score: 0, lines: 0, level: settings.startLevel });
@@ -35,16 +37,16 @@ export function GameScreen({ settings, records, onRecords, onExit }: Props) {
   onRecordsRef.current = onRecords;
 
   // Create the controller once. Gameplay never goes through React state —
-  // only HUD text (score / level / next piece / status) does.
+  // only the text around the board (score, level, next piece, status) does.
   useEffect(() => {
     const canvas = canvasRef.current!;
     const wrap = wrapRef.current!;
-    const ctrl = new GameController(canvas, {
-      ghost: settings.ghost,
-      particles: settings.particles,
-      grid: settings.grid,
-      startLevel: settings.startLevel,
-    });
+    const frame = frameRef.current!;
+    const ctrl = new GameController(
+      canvas,
+      { ghost: settings.ghost, particles: settings.particles, grid: settings.grid, startLevel: settings.startLevel },
+      skin
+    );
     ctrlRef.current = ctrl;
     if (import.meta.env.DEV) (window as unknown as { __prismfall?: GameController }).__prismfall = ctrl;
 
@@ -72,12 +74,17 @@ export function GameScreen({ settings, records, onRecords, onExit }: Props) {
 
     const fit = () => {
       const r = wrap.getBoundingClientRect();
-      // Leave room for the frame's border and glow.
-      ctrl.renderer.resize(r.width - 6, r.height - 6);
+      const s = getComputedStyle(frame);
+      const bx = parseFloat(s.borderLeftWidth) + parseFloat(s.borderRightWidth) + parseFloat(s.paddingLeft) + parseFloat(s.paddingRight);
+      const by = parseFloat(s.borderTopWidth) + parseFloat(s.borderBottomWidth) + parseFloat(s.paddingTop) + parseFloat(s.paddingBottom);
+      ctrl.renderer.resize(r.width - bx, r.height - by);
     };
     const ro = new ResizeObserver(fit);
     ro.observe(wrap);
     fit();
+    // Canvas text uses the theme's font; redraw sizes once it has loaded.
+    void document.fonts?.ready.then(fit);
+    (document.activeElement as HTMLElement | null)?.blur();
     ctrl.start(settings.startLevel);
 
     return () => {
@@ -86,64 +93,64 @@ export function GameScreen({ settings, records, onRecords, onExit }: Props) {
       ctrl.dispose();
       ctrlRef.current = null;
     };
+    // The controller lives for the whole screen; the skin can't change while it's open.
   }, []);
 
-  // Apply visual settings live.
   useEffect(() => {
     ctrlRef.current?.renderer.setOptions({ ghost: settings.ghost, particles: settings.particles, grid: settings.grid });
   }, [settings.ghost, settings.particles, settings.grid]);
 
   const restart = useCallback(() => {
     setResult(null);
+    (document.activeElement as HTMLElement | null)?.blur();
     ctrlRef.current?.start(settings.startLevel);
   }, [settings.startLevel]);
 
-  const getController = useCallback(() => ctrlRef.current, []);
   const best = Math.max(records.bestScore, stats.score);
 
   return (
     <main className={`screen game status-${status}`}>
-      <aside className="hud hud-stats" aria-label="Score">
-        <StatCard label="Score" value={stats.score} emphasis />
-        <StatCard label="Best" value={best} />
-        <StatCard label="Level" value={stats.level} />
-        <StatCard label="Lines" value={stats.lines} />
-      </aside>
-
-      <div className="board-area" ref={wrapRef}>
-        <div className="board-frame">
+      <div className="game-board" ref={wrapRef}>
+        <div className="board-frame" ref={frameRef}>
           <canvas ref={canvasRef} className="board-canvas" aria-label="Game board" role="img" />
         </div>
       </div>
 
-      <aside className="hud hud-side">
-        <NextPreview queue={queue} />
-        <button
-          className="btn btn-ghost pause-btn"
-          onClick={() => ctrlRef.current?.pause()}
-          aria-label="Pause"
-          disabled={status !== 'playing'}
-        >
-          <PauseIcon />
-          <span className="pause-label">Pause</span>
+      <aside className="game-info" aria-label="Score and next block">
+        <div className="info-score">
+          <span className="info-label">Score</span>
+          <span className="info-value num" aria-live="off">
+            {formatNumber(theme.id, stats.score)}
+          </span>
+        </div>
+
+        <div className="info-next">
+          <span className="info-label">Next</span>
+          <NextPreview queue={queue} size={theme.id === 'pocket' ? 56 : 76} />
+        </div>
+
+        <dl className="info-small">
+          <div>
+            <dt>Level</dt>
+            <dd className="num">{stats.level}</dd>
+          </div>
+          <div>
+            <dt>Lines</dt>
+            <dd className="num">{stats.lines}</dd>
+          </div>
+          <div>
+            <dt>Best</dt>
+            <dd className="num">{formatNumber(theme.id, best)}</dd>
+          </div>
+        </dl>
+
+        <button className="game-pause" onClick={() => ctrlRef.current?.pause()} disabled={status !== 'playing'}>
+          Pause
         </button>
       </aside>
 
-      <TouchControls getController={getController} />
-
-      {status === 'paused' && (
-        <PauseOverlay onResume={() => ctrlRef.current?.resume()} onRestart={restart} onMenu={onExit} />
-      )}
+      {status === 'paused' && <PauseOverlay onResume={() => ctrlRef.current?.resume()} onRestart={restart} onMenu={onExit} />}
       {status === 'over' && result && <GameOverOverlay result={result} onPlayAgain={restart} onMenu={onExit} />}
     </main>
-  );
-}
-
-function PauseIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor" />
-      <rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor" />
-    </svg>
   );
 }

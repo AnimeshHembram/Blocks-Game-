@@ -1,0 +1,735 @@
+/* ───────────────────────────────────────────────────────────────────────────
+   Toy box — painted wooden blocks in a birch tray, on a table against a
+   pale wall. Chunky slab letters like the ones printed on letter blocks.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+[data-theme='toy'] {
+  --wall: #a9c9dc;
+  --wall-lo: #98bcd2;
+  --table: #c18752;
+  --birch: #ead5b0;
+  --birch-lo: #dcc193;
+  --frame: #a8713f;
+  --frame-lo: #7a4a22;
+  --ink: #4a2c14;
+  --ink-soft: #7d5a3a;
+  --tomato: #e4572e;
+  --tomato-lo: #a8391b;
+  --cobalt: #2f7fc1;
+  --cobalt-lo: #1f5788;
+  --leaf: #4c9f70;
+  --mustard: #f2c14e;
+  --slab: 'Alfa Slab One', Rockwell, Georgia, serif;
+  --round: 'Nunito', ui-rounded, system-ui, sans-serif;
+  --grain: repeating-linear-gradient(
+    94deg,
+    rgba(150, 105, 55, 0.07) 0 2px,
+    transparent 2px 9px,
+    rgba(150, 105, 55, 0.05) 9px 10px,
+    transparent 10px 23px
+  );
+}
+
+[data-theme='toy'] body {
+  background: var(--wall);
+  font-family: var(--round);
+  font-weight: 650;
+  color: var(--ink);
+}
+
+/* ── The room ───────────────────────────────────────────────────────────── */
+.toy-stage {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--wall) 0%, var(--wall-lo) 66%);
+}
+
+.toy-table {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30%;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(90, 50, 20, 0.08) 0 1px,
+      transparent 1px 7px,
+      rgba(255, 220, 170, 0.06) 7px 9px,
+      transparent 9px 19px
+    ),
+    linear-gradient(180deg, #cf9662, var(--table) 30%, #a86f3e);
+  box-shadow: inset 0 3px 0 rgba(255, 225, 185, 0.45), 0 -10px 30px rgba(70, 40, 15, 0.12);
+}
+
+.toy-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left));
+}
+
+[data-theme='toy'] .screen {
+  animation: toy-in 0.3s ease-out both;
+}
+
+@keyframes toy-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ── Letter-cube logo ───────────────────────────────────────────────────── */
+.toy-logo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(8px, 2.2vw, 22px) clamp(14px, 2.6vw, 26px);
+  max-width: 100%;
+}
+
+.toy-word {
+  display: flex;
+  gap: clamp(4px, 0.9vw, 8px);
+}
+
+.toy-cube {
+  --size: clamp(40px, 6.4vw, 64px);
+  display: inline-grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 14%;
+  background: var(--paint);
+  color: #fff8ea;
+  font-family: var(--slab);
+  font-weight: 400;
+  font-size: calc(var(--size) * 0.62);
+  line-height: 1;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.12),
+    0 calc(var(--size) * 0.09) 0 color-mix(in srgb, var(--paint), #2a1606 38%),
+    0 calc(var(--size) * 0.2) calc(var(--size) * 0.18) rgba(60, 35, 12, 0.3);
+  transform: rotate(calc((var(--i) - 4) * 1.6deg));
+  /* The blocks drop into place one after another. */
+  animation: cube-drop 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  animation-delay: calc(var(--i) * 60ms);
+}
+
+.toy-cube:nth-child(even) {
+  transform: rotate(calc((4 - var(--i)) * 1.2deg)) translateY(2px);
+}
+
+@keyframes cube-drop {
+  from {
+    transform: translateY(-70vh) rotate(25deg);
+  }
+}
+
+/* ── Main menu ──────────────────────────────────────────────────────────── */
+[data-theme='toy'] .menu {
+  gap: clamp(18px, 3.2vh, 28px);
+  width: min(760px, 100%);
+  padding-bottom: 6vh;
+}
+
+[data-theme='toy'] .menu-best {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 16px 7px;
+  border-radius: 8px;
+  background: var(--grain), var(--birch);
+  box-shadow: 0 3px 0 var(--birch-lo), 0 6px 10px rgba(60, 35, 12, 0.18);
+  transform: rotate(-1.5deg);
+}
+
+[data-theme='toy'] .menu-best-label {
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+
+[data-theme='toy'] .menu-best-value {
+  font-family: var(--slab);
+  font-size: 24px;
+}
+
+[data-theme='toy'] .menu-list,
+[data-theme='toy'] .overlay-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(300px, 100%);
+}
+
+/* Buttons are little wooden boards; the main one is painted. */
+[data-theme='toy'] .menu-item,
+[data-theme='toy'] .game-pause {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  text-align: center;
+  font-family: var(--round);
+  font-weight: 850;
+  font-size: 18px;
+  color: var(--ink);
+  background: var(--grain), var(--birch);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 5px 0 var(--birch-lo), 0 6px 0 #b99463, 0 12px 16px -4px rgba(60, 35, 12, 0.35);
+  transition: transform 0.08s ease-out, box-shadow 0.08s ease-out;
+}
+
+[data-theme='toy'] .menu-item-primary {
+  font-family: var(--slab);
+  font-weight: 400;
+  font-size: 22px;
+  letter-spacing: 0.01em;
+  color: #fff8ea;
+  background: var(--grain), var(--tomato);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3), 0 5px 0 var(--tomato-lo), 0 6px 0 #7f2a12, 0 12px 16px -4px rgba(60, 35, 12, 0.4);
+}
+
+[data-theme='toy'] .menu-item:hover {
+  transform: translateY(-1px);
+}
+
+[data-theme='toy'] .menu-item:active,
+[data-theme='toy'] .game-pause:active {
+  transform: translateY(4px);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), 0 1px 0 var(--birch-lo), 0 3px 5px rgba(60, 35, 12, 0.3);
+}
+
+[data-theme='toy'] .menu-item:focus-visible,
+[data-theme='toy'] .page-back:focus-visible,
+[data-theme='toy'] .setting:focus-visible,
+[data-theme='toy'] .game-pause:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: 5px;
+}
+
+[data-theme='toy'] .menu-records,
+[data-theme='toy'] .menu-version {
+  font-size: 13px;
+  color: rgba(74, 44, 20, 0.75);
+  text-align: center;
+}
+
+[data-theme='toy'] .menu-version {
+  position: absolute;
+  bottom: calc(4px + var(--safe-bottom));
+  color: rgba(255, 240, 220, 0.75);
+}
+
+/* ── Wooden board pages (How to play, Settings) ─────────────────────────── */
+[data-theme='toy'] .page {
+  height: auto;
+  width: min(520px, 100%);
+  max-height: 100%;
+  gap: 16px;
+  padding: 22px 24px 24px;
+  border: 10px solid var(--frame);
+  border-color: #bd8550 #8f5a2c #7a4a22 #a8713f;
+  border-radius: 16px;
+  background: var(--grain), var(--birch);
+  box-shadow: 0 26px 40px -16px rgba(60, 35, 12, 0.5), 0 4px 10px rgba(60, 35, 12, 0.18);
+}
+
+[data-theme='toy'] .page-header {
+  gap: 14px;
+}
+
+[data-theme='toy'] .page-back {
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-weight: 850;
+  background: rgba(122, 74, 34, 0.1);
+}
+
+[data-theme='toy'] .page-back:hover {
+  background: rgba(122, 74, 34, 0.18);
+}
+
+[data-theme='toy'] .page-title {
+  font-family: var(--slab);
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+[data-theme='toy'] .page-subtitle {
+  font-family: var(--slab);
+  font-weight: 400;
+  font-size: 18px;
+  margin-bottom: 6px;
+  color: var(--frame-lo);
+}
+
+[data-theme='toy'] .page-lead {
+  font-size: 16px;
+  line-height: 1.55;
+  max-width: 44ch;
+}
+
+[data-theme='toy'] .page-note {
+  font-size: 14px;
+  color: var(--ink-soft);
+  margin-top: 8px;
+}
+
+[data-theme='toy'] .key-list > div {
+  padding: 7px 0;
+  border-bottom: 2px dashed rgba(122, 74, 34, 0.22);
+}
+
+[data-theme='toy'] .key-list dt {
+  font-weight: 900;
+}
+
+[data-theme='toy'] .key-list dd {
+  color: var(--ink-soft);
+  text-align: right;
+}
+
+[data-theme='toy'] .page-cta {
+  margin-top: 6px;
+}
+
+[data-theme='toy'] .settings {
+  display: flex;
+  flex-direction: column;
+}
+
+[data-theme='toy'] .setting {
+  min-height: 52px;
+  padding: 8px 6px;
+  border-bottom: 2px dashed rgba(122, 74, 34, 0.22);
+  font-weight: 800;
+  font-size: 16px;
+  border-radius: 6px;
+}
+
+[data-theme='toy'] .setting:hover {
+  background: rgba(122, 74, 34, 0.07);
+}
+
+[data-theme='toy'] .setting.is-disabled {
+  opacity: 0.5;
+}
+
+/* Look: two painted chips, the chosen one in colour */
+[data-theme='toy'] .setting-choice {
+  gap: 6px;
+}
+
+[data-theme='toy'] .setting-choice span {
+  padding: 4px 11px;
+  border-radius: 8px;
+  font-size: 14px;
+  background: rgba(122, 74, 34, 0.1);
+  color: var(--ink-soft);
+}
+
+[data-theme='toy'] .setting-choice .is-on {
+  background: var(--cobalt);
+  color: #fff8ea;
+  box-shadow: 0 3px 0 var(--cobalt-lo);
+}
+
+/* On/off: a wooden slider with a painted knob */
+[data-theme='toy'] .setting-switch {
+  position: relative;
+  width: 56px;
+  height: 30px;
+  border-radius: 99px;
+  background: var(--birch-lo);
+  box-shadow: inset 0 2px 4px rgba(90, 55, 20, 0.35);
+}
+
+[data-theme='toy'] .setting-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #f6ead2;
+  box-shadow: 0 2px 0 #b99463;
+  transition: transform 0.18s cubic-bezier(0.3, 1.4, 0.5, 1), background 0.18s;
+}
+
+[data-theme='toy'] .setting-switch.is-on::after {
+  transform: translateX(26px);
+  background: var(--leaf);
+  box-shadow: 0 2px 0 #2f6e4b;
+}
+
+[data-theme='toy'] .setting-switch-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* Sliders: a row of pegs */
+[data-theme='toy'] .setting-bar {
+  gap: 4px;
+}
+
+[data-theme='toy'] .setting-bar span:not(.setting-number):not(.setting-stepper) {
+  width: 10px;
+  height: 18px;
+  border-radius: 3px;
+  background: var(--birch-lo);
+  box-shadow: inset 0 1px 2px rgba(90, 55, 20, 0.3);
+}
+
+[data-theme='toy'] .setting-bar .is-on:not(.setting-number) {
+  background: var(--mustard);
+  box-shadow: 0 2px 0 #b98b1f;
+}
+
+[data-theme='toy'] .setting-stepper {
+  font-family: var(--slab);
+  font-size: 20px;
+  min-width: 70px;
+  text-align: center;
+}
+
+/* ── Game: the tray on the table ────────────────────────────────────────── */
+[data-theme='toy'] .game {
+  grid-template-columns: auto minmax(150px, 190px);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 3vw, 36px);
+  height: 100%;
+}
+
+[data-theme='toy'] .game-board {
+  height: 100%;
+  aspect-ratio: 0.53;
+  max-width: 100%;
+}
+
+/* The tray: four wooden walls lit from the top-left. */
+[data-theme='toy'] .board-frame {
+  border: clamp(10px, 1.6vh, 16px) solid var(--frame);
+  border-color: #c08850 #8f5a2c #74441f #a8713f;
+  border-radius: 14px;
+  box-shadow:
+    inset 0 0 0 1px rgba(60, 30, 10, 0.25),
+    0 1px 0 1px rgba(255, 225, 185, 0.3),
+    0 24px 30px -12px rgba(60, 35, 12, 0.55),
+    0 8px 10px -4px rgba(60, 35, 12, 0.3);
+}
+
+[data-theme='toy'] .board-canvas {
+  border-radius: 3px;
+}
+
+[data-theme='toy'] .game-info {
+  gap: 18px;
+  align-self: center;
+}
+
+[data-theme='toy'] .info-label {
+  font-weight: 850;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+[data-theme='toy'] .info-value {
+  font-family: var(--slab);
+  font-size: clamp(30px, 4.4vh, 44px);
+  line-height: 1.05;
+  color: var(--ink);
+}
+
+/* The "next" block waits in a little cubby cut into a board. */
+[data-theme='toy'] .info-next .next-piece {
+  margin-top: 6px;
+  width: 104px;
+  height: 92px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--grain), var(--birch);
+  box-shadow: inset 0 4px 8px rgba(90, 55, 20, 0.35), inset 0 0 0 3px var(--frame), 0 2px 0 rgba(255, 225, 185, 0.5);
+}
+
+[data-theme='toy'] .info-small {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--grain), var(--birch);
+  box-shadow: 0 3px 0 var(--birch-lo), 0 8px 12px -4px rgba(60, 35, 12, 0.25);
+}
+
+[data-theme='toy'] .info-small dt {
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+
+[data-theme='toy'] .info-small dd {
+  font-family: var(--slab);
+  font-size: 18px;
+}
+
+[data-theme='toy'] .game-pause {
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 16px;
+}
+
+/* Pause and game over: a signboard propped on the table */
+[data-theme='toy'] .overlay {
+  position: fixed;
+  background: rgba(60, 35, 12, 0.32);
+  animation: toy-in 0.25s ease-out both;
+}
+
+[data-theme='toy'] .overlay-over {
+  animation-delay: 0.9s;
+}
+
+[data-theme='toy'] .overlay-card {
+  width: min(340px, calc(100vw - 32px));
+  padding: 24px 24px 26px;
+  border: 10px solid var(--frame);
+  border-color: #bd8550 #8f5a2c #7a4a22 #a8713f;
+  border-radius: 16px;
+  background: var(--grain), var(--birch);
+  text-align: center;
+  transform: rotate(-1.5deg);
+  box-shadow: 0 30px 50px -16px rgba(40, 20, 5, 0.6);
+  animation: sign-in 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  animation-delay: inherit;
+}
+
+@keyframes sign-in {
+  from {
+    transform: translateY(40px) rotate(-6deg);
+    opacity: 0;
+  }
+}
+
+[data-theme='toy'] .overlay-title {
+  font-family: var(--slab);
+  font-weight: 400;
+  font-size: 30px;
+  margin-bottom: 14px;
+}
+
+[data-theme='toy'] .overlay-score {
+  font-family: var(--slab);
+  font-size: 46px;
+  line-height: 1;
+  color: var(--tomato);
+}
+
+[data-theme='toy'] .overlay-detail {
+  margin: 8px 0 18px;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+[data-theme='toy'] .overlay-actions {
+  margin: 0 auto;
+}
+
+/* ── Touch buttons on the table ─────────────────────────────────────────── */
+.toy-controls {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .toy-stage.is-playing .toy-content {
+    padding-bottom: calc(118px + var(--safe-bottom));
+  }
+
+  .toy-controls {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(14px + var(--safe-bottom));
+    display: flex;
+    justify-content: space-between;
+    padding: 0 calc(14px + var(--safe-left)) 0 calc(14px + var(--safe-right));
+  }
+
+  .toy-controls-group {
+    display: flex;
+    align-items: center;
+    gap: clamp(6px, 2.2vw, 12px);
+  }
+
+  .toy-key {
+    width: clamp(52px, 15vw, 70px);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--ink);
+    background: var(--grain), var(--birch);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 5px 0 var(--birch-lo), 0 6px 0 #9d7647, 0 10px 14px -4px rgba(40, 20, 5, 0.45);
+  }
+
+  .toy-key-sm {
+    width: clamp(44px, 12vw, 56px);
+  }
+
+  .toy-key-red {
+    color: #fff8ea;
+    background: var(--grain), var(--tomato);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3), 0 5px 0 var(--tomato-lo), 0 10px 14px -4px rgba(40, 20, 5, 0.45);
+  }
+
+  .toy-key-blue {
+    color: #fff8ea;
+    background: var(--grain), var(--cobalt);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3), 0 5px 0 var(--cobalt-lo), 0 10px 14px -4px rgba(40, 20, 5, 0.45);
+  }
+
+  .toy-key.is-down {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2), 0 3px 5px rgba(40, 20, 5, 0.35);
+  }
+}
+
+/* ── Narrow and upright screens ─────────────────────────────────────────── */
+@media (max-width: 720px), (orientation: portrait) and (max-width: 1024px) {
+  [data-theme='toy'] .game {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 10px;
+    width: 100%;
+  }
+
+  [data-theme='toy'] .game-board {
+    aspect-ratio: auto;
+    width: 100%;
+    order: 2;
+  }
+
+  [data-theme='toy'] .game-info {
+    order: 1;
+    display: grid;
+    grid-template-columns: 1.2fr auto 1fr auto;
+    align-items: center;
+    gap: 10px;
+  }
+
+  [data-theme='toy'] .info-value {
+    font-size: 28px;
+  }
+
+  [data-theme='toy'] .info-next .info-label {
+    display: none;
+  }
+
+  [data-theme='toy'] .info-next .next-piece {
+    width: 64px;
+    height: 56px;
+    margin: 0;
+  }
+
+  [data-theme='toy'] .info-next canvas {
+    width: 48px !important;
+    height: 48px !important;
+  }
+
+  [data-theme='toy'] .info-small {
+    padding: 6px 10px;
+    gap: 0;
+    font-size: 13px;
+  }
+
+  [data-theme='toy'] .info-small dd {
+    font-size: 14px;
+    margin-left: 8px;
+  }
+
+  [data-theme='toy'] .game-pause {
+    width: 46px;
+    min-height: 46px;
+    padding: 0;
+    font-size: 0;
+  }
+
+  [data-theme='toy'] .game-pause::before {
+    content: 'II';
+    font-family: var(--slab);
+    font-size: 16px;
+  }
+}
+
+/* Phones held sideways: tray in the middle, buttons on each side */
+@media (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 560px) {
+  .toy-stage.is-playing .toy-content {
+    padding: calc(8px + var(--safe-top)) 170px calc(8px + var(--safe-bottom));
+  }
+
+  .toy-controls {
+    top: 0;
+    bottom: 0;
+    align-items: center;
+  }
+
+  .toy-controls-group {
+    flex-wrap: wrap;
+    width: 150px;
+    justify-content: center;
+  }
+
+  /* Left and right side by side, down underneath — thumbs find them without looking. */
+  .toy-controls-group:first-child {
+    display: grid;
+    grid-template-areas: 'left right' 'down down';
+    justify-items: center;
+    gap: 10px;
+  }
+
+  .toy-left {
+    grid-area: left;
+  }
+  .toy-right {
+    grid-area: right;
+  }
+  .toy-down {
+    grid-area: down;
+  }
+
+  [data-theme='toy'] .game {
+    grid-template-columns: auto minmax(110px, 140px);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  [data-theme='toy'] .game-info {
+    display: flex;
+    gap: 10px;
+  }
+
+  [data-theme='toy'] .game-board {
+    order: 0;
+    aspect-ratio: 0.53;
+    width: auto;
+  }
+
+  [data-theme='toy'] .info-value {
+    font-size: 26px;
+  }
+
+  [data-theme='toy'] .toy-logo {
+    --size: 40px;
+  }
+}

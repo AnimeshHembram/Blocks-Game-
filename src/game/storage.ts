@@ -1,4 +1,5 @@
 import type { KeyValueStore } from '../platform/types';
+import { DEFAULT_THEME, isThemeId, type ThemeId } from '../themes';
 import { MAX_LEVEL } from './constants';
 import type { GameStats } from './types';
 
@@ -23,6 +24,7 @@ function createMemoryStore(): KeyValueStore {
 }
 
 export interface Settings {
+  theme: ThemeId;
   sound: boolean;
   volume: number; // 0–1
   ghost: boolean;
@@ -39,6 +41,7 @@ export interface Records {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
+  theme: DEFAULT_THEME,
   sound: true,
   volume: 0.6,
   ghost: true,
@@ -74,6 +77,7 @@ function write(key: string, value: unknown): void {
 export function loadSettings(): Settings {
   const s = read(SETTINGS_KEY, DEFAULT_SETTINGS);
   return {
+    theme: isThemeId(s.theme) ? s.theme : DEFAULT_THEME,
     sound: Boolean(s.sound),
     volume: clamp(Number(s.volume) || 0, 0, 1),
     ghost: Boolean(s.ghost),

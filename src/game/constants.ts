@@ -10,17 +10,6 @@ export const PIECE_TYPES: readonly PieceType[] = ['I', 'O', 'T', 'S', 'Z', 'J', 
 
 export const NEXT_QUEUE_SIZE = 3;
 
-/** Prismfall's own palette — one distinct colour per shape. */
-export const PIECE_COLORS: Record<PieceType, string> = {
-  I: '#ff4fd8', // magenta
-  O: '#ffd23f', // amber
-  T: '#9d6bff', // violet
-  S: '#3ef0a0', // mint
-  Z: '#ff5a6e', // coral
-  J: '#4f8bff', // azure
-  L: '#ff9f43', // tangerine
-};
-
 // ── Timing (milliseconds) ──────────────────────────────────────────────
 export const LOCK_DELAY = 500;
 export const MAX_LOCK_RESETS = 15;

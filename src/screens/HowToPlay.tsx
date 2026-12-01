@@ -6,13 +6,13 @@ interface Props {
   onPlay: () => void;
 }
 
-const KEYS: [string[], string][] = [
-  [['←', '→'], 'Move'],
-  [['↓'], 'Soft drop'],
-  [['Space'], 'Hard drop'],
-  [['↑', 'X'], 'Rotate clockwise'],
-  [['Z'], 'Rotate counter-clockwise'],
-  [['P', 'Esc'], 'Pause'],
+const KEYS: [string, string][] = [
+  ['← →', 'Move'],
+  ['↓', 'Soft drop'],
+  ['Space', 'Drop'],
+  ['↑ or X', 'Rotate'],
+  ['Z', 'Rotate the other way'],
+  ['P or Esc', 'Pause'],
 ];
 
 export function HowToPlay({ onBack, onPlay }: Props) {
@@ -23,64 +23,51 @@ export function HowToPlay({ onBack, onPlay }: Props) {
   }, [onBack]);
 
   return (
-    <main className="screen panel-screen">
-      <div className="panel">
-        <header className="panel-header">
-          <button className="icon-btn" onClick={onBack} aria-label="Back to menu">
-            <BackIcon />
-          </button>
-          <h1>How to Play</h1>
-        </header>
-
-        <section className="panel-section">
-          <p className="lead">
-            Blocks fall into the well one at a time. Slide and spin them so they fill complete rows — a full row
-            dissolves and everything above drops down. The game ends when the stack reaches the top.
-          </p>
-        </section>
-
-        <section className="panel-section">
-          <h2>Keyboard</h2>
-          <ul className="keys">
-            {KEYS.map(([keys, label]) => (
-              <li key={label}>
-                <span className="keycaps">
-                  {keys.map((k) => (
-                    <kbd key={k}>{k}</kbd>
-                  ))}
-                </span>
-                <span>{label}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="muted small">On phones and tablets, use the on-screen buttons below the board.</p>
-        </section>
-
-        <section className="panel-section">
-          <h2>Scoring</h2>
-          <ul className="score-table">
-            <li><span>1 line</span><b>{LINE_SCORES[1]} × level</b></li>
-            <li><span>2 lines</span><b>{LINE_SCORES[2]} × level</b></li>
-            <li><span>3 lines</span><b>{LINE_SCORES[3]} × level</b></li>
-            <li><span>4 lines — Prism!</span><b>{LINE_SCORES[4]} × level</b></li>
-            <li><span>Soft drop</span><b>1 per row</b></li>
-            <li><span>Hard drop</span><b>2 per row</b></li>
-          </ul>
-          <p className="muted small">Every 10 lines raises the level and the fall speed.</p>
-        </section>
-
-        <button className="btn btn-primary btn-block" onClick={onPlay}>
-          Play now
+    <main className="screen page">
+      <header className="page-header">
+        <button className="page-back" data-nav onClick={onBack} aria-label="Back to menu" autoFocus>
+          ‹ Back
         </button>
-      </div>
-    </main>
-  );
-}
+        <h1 className="page-title">How to play</h1>
+      </header>
 
-export function BackIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
+      <p className="page-lead">
+        Fit the falling blocks into full rows. A full row clears and everything above it drops. Keep the stack below the
+        top.
+      </p>
+
+      <section className="page-section" aria-labelledby="keys-heading">
+        <h2 id="keys-heading" className="page-subtitle">Keys</h2>
+        <dl className="key-list">
+          {KEYS.map(([keys, label]) => (
+            <div key={label}>
+              <dt>{keys}</dt>
+              <dd>{label}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section className="page-section" aria-labelledby="score-heading">
+        <h2 id="score-heading" className="page-subtitle">Points</h2>
+        <dl className="key-list">
+          <div>
+            <dt>1–4 rows</dt>
+            <dd>
+              {LINE_SCORES[1]} / {LINE_SCORES[2]} / {LINE_SCORES[3]} / {LINE_SCORES[4]} × level
+            </dd>
+          </div>
+          <div>
+            <dt>Drops</dt>
+            <dd>1 per row soft, 2 per row hard</dd>
+          </div>
+        </dl>
+        <p className="page-note">Every 10 rows the level goes up and blocks fall faster.</p>
+      </section>
+
+      <button className="menu-item menu-item-primary page-cta" data-nav onClick={onPlay}>
+        Play
+      </button>
+    </main>
   );
 }

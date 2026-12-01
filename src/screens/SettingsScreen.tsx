@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type KeyboardEvent } from 'react';
 import type { Settings } from '../game/storage';
 import { usePlatform } from '../platform/PlatformContext';
-import { BackIcon } from './HowToPlay';
+import { THEME_IDS, THEMES } from '../themes';
 
 interface Props {
   settings: Settings;
@@ -9,109 +9,151 @@ interface Props {
   onBack: () => void;
 }
 
+/** ← / → adjust the focused setting, from the keyboard or the D-pad. */
+function onArrows(e: KeyboardEvent, step: (dir: 1 | -1) => void): void {
+  if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
+    e.preventDefault();
+    step(e.code === 'ArrowRight' ? 1 : -1);
+  }
+}
+
 export function SettingsScreen({ settings, onChange, onBack }: Props) {
   const { fullscreen } = usePlatform();
   const [isFullscreen, setIsFullscreen] = useState(() => fullscreen?.isActive() ?? false);
   useEffect(() => fullscreen?.onChange(setIsFullscreen), [fullscreen]);
+
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.code === 'Escape' && onBack();
+    const onKey = (e: globalThis.KeyboardEvent) => e.code === 'Escape' && onBack();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onBack]);
 
+  const cycleTheme = (dir: 1 | -1) => {
+    const i = THEME_IDS.indexOf(settings.theme);
+    onChange({ theme: THEME_IDS[(i + dir + THEME_IDS.length) % THEME_IDS.length] });
+  };
+
   return (
-    <main className="screen panel-screen">
-      <div className="panel">
-        <header className="panel-header">
-          <button className="icon-btn" onClick={onBack} aria-label="Back to menu">
-            <BackIcon />
-          </button>
-          <h1>Settings</h1>
-        </header>
-
-        <section className="panel-section settings-list">
-          <Toggle label="Sound effects" checked={settings.sound} onChange={(sound) => onChange({ sound })} />
-          <label className={`setting-row ${settings.sound ? '' : 'disabled'}`}>
-            <span>Volume</span>
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.05}
-              value={settings.volume}
-              disabled={!settings.sound}
-              onChange={(e) => onChange({ volume: Number(e.target.value) })}
-              aria-label="Volume"
-            />
-          </label>
-          <Toggle
-            label="Ghost piece"
-            hint="Shows where the block will land"
-            checked={settings.ghost}
-            onChange={(ghost) => onChange({ ghost })}
-          />
-          <Toggle
-            label="Particle effects"
-            checked={settings.particles}
-            onChange={(particles) => onChange({ particles })}
-          />
-          <Toggle label="Grid lines" checked={settings.grid} onChange={(grid) => onChange({ grid })} />
-          {fullscreen && (
-            <Toggle label="Fullscreen" checked={isFullscreen} onChange={() => void fullscreen.toggle()} />
-          )}
-          <div className="setting-row">
-            <span>
-              Starting level
-              <small>Higher starts faster</small>
-            </span>
-            <div className="stepper">
-              <button
-                className="icon-btn"
-                aria-label="Lower starting level"
-                onClick={() => onChange({ startLevel: Math.max(1, settings.startLevel - 1) })}
-                disabled={settings.startLevel <= 1}
-              >
-                −
-              </button>
-              <output aria-live="polite">{settings.startLevel}</output>
-              <button
-                className="icon-btn"
-                aria-label="Raise starting level"
-                onClick={() => onChange({ startLevel: Math.min(15, settings.startLevel + 1) })}
-                disabled={settings.startLevel >= 15}
-              >
-                +
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <button className="btn btn-primary btn-block" onClick={onBack}>
-          Done
+    <main className="screen page">
+      <header className="page-header">
+        <button className="page-back" data-nav onClick={onBack} aria-label="Back to menu">
+          ‹ Back
         </button>
+        <h1 className="page-title">Settings</h1>
+      </header>
+
+      <div className="settings">
+        <button
+          className="setting"
+          data-nav
+          autoFocus
+          onClick={() => cycleTheme(1)}
+          onKeyDown={(e) => onArrows(e, cycleTheme)}
+          aria-label={`Look: ${THEMES[settings.theme].name}. Press to change.`}
+        >
+          <span className="setting-label">Look</span>
+          <span className="setting-value setting-choice">
+            {THEME_IDS.map((id) => (
+              <span key={id} className={id === settings.theme ? 'is-on' : ''}>
+                {THEMES[id].name}
+              </span>
+            ))}
+          </span>
+        </button>
+
+        <Toggle label="Sound" checked={settings.sound} onChange={(sound) => onChange({ sound })} />
+        <Slider
+          label="Volume"
+          value={Math.round(settings.volume * 10)}
+          min={0}
+          max={10}
+          disabled={!settings.sound}
+          onChange={(v) => onChange({ volume: v / 10 })}
+        />
+        <Toggle label="Landing guide" checked={settings.ghost} onChange={(ghost) => onChange({ ghost })} />
+        <Toggle label="Extra animations" checked={settings.particles} onChange={(particles) => onChange({ particles })} />
+        <Toggle label="Grid" checked={settings.grid} onChange={(grid) => onChange({ grid })} />
+        {fullscreen && <Toggle label="Fullscreen" checked={isFullscreen} onChange={() => void fullscreen.toggle()} />}
+        <Slider
+          label="Starting level"
+          value={settings.startLevel}
+          min={1}
+          max={15}
+          showNumber
+          onChange={(startLevel) => onChange({ startLevel })}
+        />
       </div>
+
+      <button className="menu-item menu-item-primary page-cta" data-nav onClick={onBack}>
+        Done
+      </button>
     </main>
   );
 }
 
-function Toggle({
+function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button
+      className="setting"
+      role="switch"
+      aria-checked={checked}
+      data-nav
+      onClick={() => onChange(!checked)}
+      onKeyDown={(e) => onArrows(e, (dir) => onChange(dir === 1))}
+    >
+      <span className="setting-label">{label}</span>
+      <span className={`setting-value setting-switch ${checked ? 'is-on' : ''}`}>
+        <span className="setting-switch-text">{checked ? 'On' : 'Off'}</span>
+      </span>
+    </button>
+  );
+}
+
+function Slider({
   label,
-  hint,
-  checked,
+  value,
+  min,
+  max,
+  disabled,
+  showNumber,
   onChange,
 }: {
   label: string;
-  hint?: string;
-  checked: boolean;
-  onChange: (v: boolean) => void;
+  value: number;
+  min: number;
+  max: number;
+  disabled?: boolean;
+  showNumber?: boolean;
+  onChange: (v: number) => void;
 }) {
+  const set = (v: number) => !disabled && onChange(Math.min(max, Math.max(min, v)));
+  const steps = Array.from({ length: max - min + 1 }, (_, i) => min + i);
   return (
-    <label className="setting-row">
-      <span>
-        {label}
-        {hint && <small>{hint}</small>}
-      </span>
-      <input type="checkbox" className="switch" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-    </label>
+    <div
+      className={`setting ${disabled ? 'is-disabled' : ''}`}
+      role="slider"
+      tabIndex={0}
+      data-nav
+      aria-label={label}
+      aria-valuemin={min}
+      aria-valuemax={max}
+      aria-valuenow={value}
+      aria-disabled={disabled}
+      onClick={() => set(value >= max ? min : value + 1)}
+      onKeyDown={(e) => onArrows(e, (dir) => set(value + dir))}
+    >
+      <span className="setting-label">{label}</span>
+      {showNumber ? (
+        <span className="setting-value setting-stepper num">
+          ‹ {value} ›
+        </span>
+      ) : (
+        <span className="setting-value setting-bar">
+          {steps.slice(1).map((s) => (
+            <span key={s} className={s <= value ? 'is-on' : ''} />
+          ))}
+        </span>
+      )}
+    </div>
   );
 }

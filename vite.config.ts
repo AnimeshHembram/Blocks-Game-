@@ -191,6 +191,8 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       target: 'es2022',
+      // Fonts are embedded in the page so the game works offline and from a double-clicked file.
+      assetsInlineLimit: (file: string) => (file.endsWith('.woff2') ? true : undefined),
       outDir: `dist/${target}`,
       emptyOutDir: true,
     },

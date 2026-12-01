@@ -1,6 +1,12 @@
 # Prismfall
 
-A neon falling-block puzzle game. You can play it in your browser, or download it for your Windows PC or laptop.
+A falling-block puzzle game with two looks: an imaginary pocket handheld, or painted wooden blocks in a birch tray. You can play it in your browser, or download it for your Windows PC or laptop.
+
+| Pocket | Toy box |
+| --- | --- |
+| ![Prismfall on the Pocket handheld: an LCD screen with pixel blocks, a D-pad and A/B buttons](docs/screenshots/pocket-game.jpg) | ![Prismfall in the Toy box look: painted wooden blocks stacked in a birch tray](docs/screenshots/toy-game.jpg) |
+
+Switch between them in **Settings → Look**.
 
 | | |
 | --- | --- |
@@ -24,6 +30,14 @@ If you'd rather not install anything, the **[portable version](https://github.co
 ---
 
 It's built with React, TypeScript, Vite and HTML5 Canvas, with no backend, no login and no accounts.
+
+## The two looks
+
+**Pocket** is a handheld that doesn't exist. Every screen of the game appears on its grey-green LCD. Pieces are told apart by dot patterns, as on monochrome handhelds. Moving pixels leave a faint afterimage, and cleared rows blink before they vanish. Its buttons really work: on a phone you play with the D-pad, A and B. On a computer you can click them or use the keyboard. In menus, A selects, B goes back and Start pauses. The sounds are chiptune bleeps.
+
+**Toy box** is a tray of painted wooden blocks on a table. Each shape has its own matte paint with wood grain showing through. Blocks cast soft shadows, and the menu logo is spelled out in letter cubes. Cleared rows knock their blocks out of the tray, and the sounds are wooden knocks. At game over the paint wears off the stack.
+
+Both looks share the same game. Each look supplies its own board skin (`src/themes/<look>/skin.ts`), frame, stylesheet and sounds.
 
 ## Where it runs
 
@@ -100,15 +114,17 @@ src/
                          line clears, scoring, levels, game over. Emits events.
     pieces.ts            Shape matrices, pre-computed rotations, kick tables
     randomizer.ts        7-bag randomizer
-    renderer.ts          Canvas renderer: sprite cache, tweens, particles, clear FX
+    renderer.ts          Canvas renderer: timing, tweens and effects; asks the look's skin how to draw
     input.ts             Keyboard + touch → actions, with DAS/ARR auto-repeat
     controller.ts        Owns the requestAnimationFrame loop
-    audio.ts             Synthesized Web Audio sound effects (no audio files)
+    audio.ts             Synthesized Web Audio sounds, a chiptune and a wooden set (no audio files)
     storage.ts           Settings + records, saved through the platform's store
     constants.ts         Board size, palette, timings, scoring
     engine.test.ts       Unit tests for the rules
-  screens/ components/   SHARED — React UI (menu, settings, game, overlays, touch controls)
-  styles/global.css      SHARED — all styling
+  screens/ components/   SHARED — React UI (menu, settings, game, overlays, on-screen key buttons)
+  styles/                SHARED — fonts (embedded, OFL) and base layout
+  themes/                The two looks: theme registry, board skins (canvas drawing),
+    pocket/ toy/         frames (device / tabletop), stylesheets
   platform/              PER-PLATFORM layer
     types.ts             The Platform interface every target implements
     PlatformContext.tsx  usePlatform() hook for UI code
@@ -135,7 +151,7 @@ dist/web/                Built web app (single index.html + sw.js + manifest + i
 
 - **Logic and rendering are separate.** `GameEngine` is plain TypeScript, advanced with `update(dt)`, and reports what happened through events. The renderer reads engine state each frame and never changes it.
 - **React doesn't re-render during play.** The canvas loop runs outside React. Components only update when HUD text changes.
-- **Smooth movement on a grid.** The engine stays on whole grid cells. The renderer eases the visible piece toward its real cell and adds rotation tweens, landing flashes, hard-drop trails, line-clear dissolves and particles.
+- **Looks are skins, not forks.** The engine stays on whole grid cells. Each look's skin decides how things are drawn and which effects apply: snapping moves and an LCD afterimage for Pocket; eased moves, rotation tweens, tumbling blocks and rows dropping into place for Toy box.
 - **Offline (web).** The service worker precaches every built file. Its cache version comes from the file contents, so each new build replaces the old cache.
 
 ## Gameplay details
@@ -147,6 +163,7 @@ dist/web/                Built web app (single index.html + sw.js + manifest + i
 - Lock delay of 500 ms. Moving or rotating resets it, up to 15 times per piece.
 - Score: 100 / 300 / 500 / 800 × level for 1–4 lines, plus 1 point per soft-dropped row and 2 per hard-dropped row
 - Level goes up every 10 lines, and the fall speed follows a curve that gets faster each level
-- Settings: sound, volume, ghost piece, particles, grid lines, starting level, and fullscreen where supported
+- Settings: look, sound, volume, landing guide, extra animations, grid, starting level, and fullscreen where supported
+- Menus work like a console: ↑/↓ to move, A (X key) or Enter to select, B or Esc to go back
 - Records (best score, most lines, top level, games played) are saved in LocalStorage
 - Auto-pauses when the tab is hidden, and respects `prefers-reduced-motion`
