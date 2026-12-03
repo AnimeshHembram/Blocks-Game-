@@ -61,9 +61,18 @@ export function SettingsScreen({ settings, onChange, onBack }: Props) {
           </span>
         </button>
 
-        <Toggle label="Sound" checked={settings.sound} onChange={(sound) => onChange({ sound })} />
+        <Toggle label="Music" checked={settings.music} onChange={(music) => onChange({ music })} />
         <Slider
-          label="Volume"
+          label="Music volume"
+          value={Math.round(settings.musicVolume * 10)}
+          min={0}
+          max={10}
+          disabled={!settings.music}
+          onChange={(v) => onChange({ musicVolume: v / 10 })}
+        />
+        <Toggle label="Sound effects" checked={settings.sound} onChange={(sound) => onChange({ sound })} />
+        <Slider
+          label="Effects volume"
           value={Math.round(settings.volume * 10)}
           min={0}
           max={10}

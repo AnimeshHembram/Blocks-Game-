@@ -25,8 +25,12 @@ function createMemoryStore(): KeyValueStore {
 
 export interface Settings {
   theme: ThemeId;
+  /** Sound effects on/off and level (0–1). */
   sound: boolean;
-  volume: number; // 0–1
+  volume: number;
+  /** Background music on/off and level (0–1). */
+  music: boolean;
+  musicVolume: number;
   ghost: boolean;
   particles: boolean;
   grid: boolean;
@@ -43,7 +47,9 @@ export interface Records {
 export const DEFAULT_SETTINGS: Settings = {
   theme: DEFAULT_THEME,
   sound: true,
-  volume: 0.6,
+  volume: 0.7,
+  music: true,
+  musicVolume: 0.5,
   ghost: true,
   particles: true,
   grid: true,
@@ -80,6 +86,8 @@ export function loadSettings(): Settings {
     theme: isThemeId(s.theme) ? s.theme : DEFAULT_THEME,
     sound: Boolean(s.sound),
     volume: clamp(Number(s.volume) || 0, 0, 1),
+    music: s.music === undefined ? true : Boolean(s.music),
+    musicVolume: clamp(s.musicVolume === undefined ? 0.5 : Number(s.musicVolume) || 0, 0, 1),
     ghost: Boolean(s.ghost),
     particles: Boolean(s.particles),
     grid: Boolean(s.grid),

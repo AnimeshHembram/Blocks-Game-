@@ -194,7 +194,10 @@ export class GameEngine {
   private shift(dx: number): boolean {
     if (!this.canAct()) return false;
     const p = this.active!;
-    if (!this.fits(p.type, p.rotation, p.x + dx, p.y)) return false;
+    if (!this.fits(p.type, p.rotation, p.x + dx, p.y)) {
+      this.emit({ type: 'blocked', action: 'move' });
+      return false;
+    }
     p.x += dx;
     this.onManipulated();
     this.emit({ type: 'move', dx });
@@ -217,6 +220,7 @@ export class GameEngine {
         return true;
       }
     }
+    this.emit({ type: 'blocked', action: 'rotate' });
     return false;
   }
 

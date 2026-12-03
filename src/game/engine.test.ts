@@ -57,6 +57,23 @@ describe('GameEngine', () => {
     expect(engine.active!.x).toBe(BOARD_WIDTH - 2);
   });
 
+  it('reports moves and rotations that hit something (for the bump sound)', () => {
+    const engine = engineWith('O');
+    const events: GameEvent[] = [];
+    engine.on((e) => events.push(e));
+    while (engine.moveLeft());
+    expect(events.filter((e) => e.type === 'blocked' && e.action === 'move')).toHaveLength(1);
+    // A vertical I walled in on both sides can't turn flat.
+    const t = engineWith('I');
+    t.active!.y = 10;
+    t.rotate(1);
+    for (let y = 0; y < BOARD_HEIGHT; y++) for (let x = 0; x < BOARD_WIDTH; x++) if (x !== t.active!.x + 2) t.board[y][x] = 'O';
+    const tEvents: GameEvent[] = [];
+    t.on((e) => tEvents.push(e));
+    expect(t.rotate(1)).toBe(false);
+    expect(tEvents.some((e) => e.type === 'blocked' && e.action === 'rotate')).toBe(true);
+  });
+
   it('rotates clockwise and counter-clockwise, returning to spawn orientation', () => {
     const engine = engineWith('T');
     engine.active!.y = 10;

@@ -1,5 +1,5 @@
 /* Prismfall service worker — generated at build time. */
-const CACHE = 'prismfall-1d8740fd8dd4';
+const CACHE = 'prismfall-70f17312c883';
 const ASSETS = [
   "./",
   "./icons/apple-touch-icon.png",

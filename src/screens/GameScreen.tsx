@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { NextPreview } from '../components/NextPreview';
 import { GameOverOverlay, PauseOverlay } from '../components/Overlays';
+import { sound } from '../game/audio';
 import { GameController } from '../game/controller';
 import { recordGame, type Records, type Settings } from '../game/storage';
 import type { GameStats, GameStatus, PieceType } from '../game/types';
@@ -50,6 +51,7 @@ export function GameScreen({ settings, records, onRecords, onExit }: Props) {
     ctrlRef.current = ctrl;
     if (import.meta.env.DEV) (window as unknown as { __prismfall?: GameController }).__prismfall = ctrl;
 
+    let fanfare: ReturnType<typeof setTimeout> | undefined;
     const off = ctrl.on((e) => {
       switch (e.type) {
         case 'stats':
@@ -65,6 +67,8 @@ export function GameScreen({ settings, records, onRecords, onExit }: Props) {
           const { records: updated, newBest } = recordGame(e.stats);
           onRecordsRef.current(updated);
           setResult({ stats: e.stats, newBest, best: updated.bestScore });
+          // A new record gets a fanfare once the game-over tune has finished.
+          if (newBest && e.stats.score > 0) fanfare = setTimeout(() => sound.play('newBest'), 1900);
           break;
         }
         default:
@@ -88,6 +92,7 @@ export function GameScreen({ settings, records, onRecords, onExit }: Props) {
     ctrl.start(settings.startLevel);
 
     return () => {
+      clearTimeout(fanfare);
       off();
       ro.disconnect();
       ctrl.dispose();

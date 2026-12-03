@@ -22,9 +22,13 @@ export default function App() {
   useMenuNavigation();
 
   useEffect(() => {
-    sound.setEnabled(settings.sound);
-    sound.setVolume(settings.volume);
-  }, [settings.sound, settings.volume]);
+    sound.configure({ sfx: settings.sound, sfxVolume: settings.volume, music: settings.music, musicVolume: settings.musicVolume });
+  }, [settings.sound, settings.volume, settings.music, settings.musicVolume]);
+
+  // Menus have their own calmer tune; the game screen starts its own music.
+  useEffect(() => {
+    if (screen !== 'game') sound.setMusic('menu');
+  }, [screen]);
 
   // Each look has its own sound and page colour.
   useEffect(() => {
@@ -65,6 +69,7 @@ export default function App() {
   }, []);
 
   const updateSettings = useCallback((patch: Partial<Settings>) => {
+    sound.play('toggle');
     setSettings((prev) => {
       const next = { ...prev, ...patch };
       saveSettings(next);
@@ -73,7 +78,7 @@ export default function App() {
   }, []);
 
   const go = useCallback((next: Screen) => {
-    sound.click();
+    sound.play(next === 'menu' ? 'menuBack' : 'menuSelect');
     setScreen(next);
   }, []);
 

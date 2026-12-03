@@ -29,6 +29,8 @@ export type GameEvent =
   | { type: 'spawn'; piece: PieceType; queue: PieceType[] }
   | { type: 'move'; dx: number }
   | { type: 'rotate'; direction: RotateDirection; kicked: boolean }
+  /** A move or rotation the player tried that didn't fit. */
+  | { type: 'blocked'; action: 'move' | 'rotate' }
   | { type: 'softdrop' }
   | { type: 'harddrop'; distance: number; cells: Point[]; piece: PieceType }
   | { type: 'lock'; cells: Point[]; piece: PieceType; hard: boolean }

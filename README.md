@@ -53,6 +53,15 @@ It's built with React, TypeScript, Vite and HTML5 Canvas, with no backend, no lo
 
 **Toy box** is a tray of painted wooden blocks on a table. Each shape has its own matte paint with wood grain showing through. Blocks cast soft shadows, and the menu logo is spelled out in letter cubes. Cleared rows knock their blocks out of the tray, and the sounds are wooden knocks. At game over the paint wears off the stack.
 
+### Sound and music
+
+All audio is generated live in code with the Web Audio API. There are no sound files, so it works offline and adds nothing to download.
+
+- **Music:** each look has an original in-game theme and a calmer menu theme. Pocket plays chiptune ("Pocket Change" and "Power On"). Toy box plays marimba, xylophone and music box ("Birch and Paint" and "Music Box"). The tempo rises with every level, a tension layer joins in when the stack nears the top, and pausing muffles the music as if it were in the next room.
+- **19 sound effects per look:** moves, rotations, wall bumps, soft and hard drops, landing, line clears that climb in pitch on combos, level up, danger warning, pause and resume, game start, game over, a new-best fanfare, and menu move, select and back sounds.
+- **Mixing:** sounds follow the piece across the board in stereo, repeated sounds vary slightly in pitch, Toy box plays in a small wooden room, and a soft limiter stops anything clipping. The two looks are matched in loudness.
+- **Settings:** music and sound effects each have their own on/off switch and volume.
+
 Both looks share the same game. Each look supplies its own board skin (`src/themes/<look>/skin.ts`), frame, stylesheet and sounds.
 
 ## Where it runs
@@ -133,7 +142,8 @@ src/
     renderer.ts          Canvas renderer: timing, tweens and effects; asks the look's skin how to draw
     input.ts             Keyboard + touch → actions, with DAS/ARR auto-repeat
     controller.ts        Owns the requestAnimationFrame loop
-    audio.ts             Synthesized Web Audio sounds, a chiptune and a wooden set (no audio files)
+    audio/               Sound engine: mixer and limiter, synth voices (pulse, noise, struck wood),
+                         19 effects per look, original music and a lookahead sequencer
     storage.ts           Settings + records, saved through the platform's store
     constants.ts         Board size, timings, scoring
     engine.test.ts       Unit tests for the rules
@@ -180,7 +190,7 @@ dist/web/                Built web app (single index.html + sw.js + manifest + i
 - Lock delay of 500 ms. Moving or rotating resets it, up to 15 times per piece.
 - Score: 100 / 300 / 500 / 800 × level for 1–4 lines, plus 1 point per soft-dropped row and 2 per hard-dropped row
 - Level goes up every 10 lines, and the fall speed follows a curve that gets faster each level
-- Settings: look, sound, volume, landing guide, extra animations, grid, starting level, and fullscreen where supported
+- Settings: look, music and music volume, sound effects and effects volume, landing guide, extra animations, grid, starting level, and fullscreen where supported
 - Records (best score, most lines, top level, games played) are saved on the device
 - Auto-pauses when the tab is hidden, and respects `prefers-reduced-motion`
 
@@ -201,4 +211,4 @@ Fonts are bundled with the game and used under the [SIL Open Font License](https
 - [Alfa Slab One](https://fonts.google.com/specimen/Alfa+Slab+One) by JM Solé
 - [Nunito](https://fonts.google.com/specimen/Nunito) by Vernon Adams
 
-All sounds are generated in code, and all artwork is drawn in code or made for this project.
+All music and sound effects are original and generated in code. All artwork is drawn in code or made for this project.

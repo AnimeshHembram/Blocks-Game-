@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { sound } from '../game/audio';
 
 const visible = (el: HTMLElement) => el.offsetParent !== null && !el.closest('[inert]');
 
@@ -22,6 +23,7 @@ export function useMenuNavigation(): void {
         const next = index === -1 ? (step === 1 ? 0 : items.length - 1) : (index + step + items.length) % items.length;
         items[next].focus();
         items[next].scrollIntoView({ block: 'nearest' });
+        sound.play('menuMove');
         return;
       }
 
@@ -49,7 +51,10 @@ export function useMenuNavigation(): void {
       last = { x: e.clientX, y: e.clientY };
       if (!moved) return;
       const item = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-nav]');
-      if (item && item !== document.activeElement) item.focus({ preventScroll: true });
+      if (item && item !== document.activeElement) {
+        item.focus({ preventScroll: true });
+        sound.play('menuMove');
+      }
     };
     window.addEventListener('keydown', onKey);
     window.addEventListener('pointermove', onPointer);
