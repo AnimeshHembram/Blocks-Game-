@@ -200,7 +200,8 @@ dist/web/                Built web app (single index.html + sw.js + manifest + i
 
 | Version | What changed |
 | --- | --- |
-| [1.1.0](https://github.com/AnimeshHembram/Blocks-Game-/releases/tag/v1.1.0) | New design with two looks, Pocket and Toy box. Console-style menus, working handheld buttons, and new icons. |
+| [1.2.0](https://github.com/AnimeshHembram/Blocks-Game-/releases/tag/v1.2.0) | Original music and 19 sound effects per look. The Windows app now has the new design. Fonts are checked at build time. |
+| [1.1.0](https://github.com/AnimeshHembram/Blocks-Game-/releases/tag/v1.1.0) | New design with two looks, Pocket and Toy box (web). Its Windows installer was built from the earlier code by mistake; use 1.2.0. |
 | [1.0.1](https://github.com/AnimeshHembram/Blocks-Game-/releases/tag/v1.0.1) | Maintenance release: build pipeline update, no changes to the game |
 | [1.0.0](https://github.com/AnimeshHembram/Blocks-Game-/releases/tag/v1.0.0) | First release: web app and Windows desktop app |
 

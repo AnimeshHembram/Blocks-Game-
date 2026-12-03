@@ -1,7 +1,7 @@
 {
   "name": "prismfall",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Prismfall — a neon falling-block puzzle game for the web and Windows desktop.",
   "type": "module",
   "scripts": {
