@@ -13,8 +13,8 @@ Switch between them in **Settings → Look**.
 | 🌐 **Play online** | **[▶ Play in your browser](https://animeshhembram.github.io/Blocks-Game-/)**. Nothing to install. Works on desktop and mobile. |
 | 💻 **Download for Windows** | **[⬇ Download the installer (.exe)](https://github.com/AnimeshHembram/Blocks-Game-/releases/latest/download/Prismfall-Setup-Windows.exe)**. Run it and the game installs and opens. |
 
-[![Play online](https://img.shields.io/badge/%E2%96%B6%20Play-in%20your%20browser-9d6bff?style=for-the-badge)](https://animeshhembram.github.io/Blocks-Game-/)
-[![Download for Windows](https://img.shields.io/badge/%E2%AC%87%20Download-for%20Windows-4f8bff?style=for-the-badge)](https://github.com/AnimeshHembram/Blocks-Game-/releases/latest/download/Prismfall-Setup-Windows.exe)
+[![Play online](https://img.shields.io/badge/%E2%96%B6%20Play-in%20your%20browser-3b4b63?style=for-the-badge)](https://animeshhembram.github.io/Blocks-Game-/)
+[![Download for Windows](https://img.shields.io/badge/%E2%AC%87%20Download-for%20Windows-e4572e?style=for-the-badge)](https://github.com/AnimeshHembram/Blocks-Game-/releases/latest/download/Prismfall-Setup-Windows.exe)
 
 [![Deploy web app](https://github.com/AnimeshHembram/Blocks-Game-/actions/workflows/deploy-web.yml/badge.svg)](https://github.com/AnimeshHembram/Blocks-Game-/actions/workflows/deploy-web.yml)
 [![Release desktop app](https://github.com/AnimeshHembram/Blocks-Game-/actions/workflows/release-desktop.yml/badge.svg)](https://github.com/AnimeshHembram/Blocks-Game-/actions/workflows/release-desktop.yml)
@@ -26,6 +26,22 @@ Switch between them in **Settings → Look**.
 3. Prismfall installs in a few seconds and opens. Next time, launch it from the Desktop or Start Menu shortcut.
 
 If you'd rather not install anything, the **[portable version](https://github.com/AnimeshHembram/Blocks-Game-/releases/latest/download/Prismfall-Portable-Windows.exe)** runs with a double-click. All versions are on the **[Releases page](https://github.com/AnimeshHembram/Blocks-Game-/releases/latest)**. You need Windows 10 or 11 (64-bit). No internet is needed to play, and you can uninstall it from **Settings → Apps** like any other app.
+
+## Controls
+
+| Keyboard | Action |
+| --- | --- |
+| ← → | Move |
+| ↓ | Soft drop |
+| Space | Hard drop |
+| ↑ or X | Rotate clockwise |
+| Z | Rotate counter-clockwise |
+| P or Esc | Pause |
+| F11 or Alt+Enter | Fullscreen (desktop app) |
+
+**Menus** work like a console: ↑ and ↓ move, Enter or X selects, Esc goes back, and ← → change a setting.
+
+**On a phone or tablet**, Pocket uses its own buttons. The D-pad moves (up rotates), A rotates, B drops and Start pauses. In menus A selects and B goes back. Toy box shows large wooden buttons under the tray while you play. Holding left, right or down repeats the move.
 
 ---
 
@@ -99,11 +115,11 @@ The desktop version is the same game in an [Electron](https://www.electronjs.org
 Releases are built automatically by [`.github/workflows/release-desktop.yml`](.github/workflows/release-desktop.yml) on a Windows runner:
 
 ```bash
-npm version patch        # 1.0.0 → 1.0.1: updates package.json and creates tag v1.0.1
+npm version patch        # 1.1.0 → 1.1.1 for fixes (use "minor" for new features): updates package.json and creates the tag
 git push --follow-tags   # pushing the tag builds the .exe files and publishes the release
 ```
 
-The files keep fixed names (`Prismfall-Setup-Windows.exe`, `Prismfall-Portable-Windows.exe`), so the download links in this README always point to the newest release.
+Pushing to `main` updates the web version straight away. The Windows download only changes when you push a new version tag. The files keep fixed names (`Prismfall-Setup-Windows.exe`, `Prismfall-Portable-Windows.exe`), so the download links in this README always point to the newest release.
 
 ## Project structure
 
@@ -119,7 +135,7 @@ src/
     controller.ts        Owns the requestAnimationFrame loop
     audio.ts             Synthesized Web Audio sounds, a chiptune and a wooden set (no audio files)
     storage.ts           Settings + records, saved through the platform's store
-    constants.ts         Board size, palette, timings, scoring
+    constants.ts         Board size, timings, scoring
     engine.test.ts       Unit tests for the rules
   screens/ components/   SHARED — React UI (menu, settings, game, overlays, on-screen key buttons)
   styles/                SHARED — fonts (embedded, OFL) and base layout
@@ -134,6 +150,7 @@ src/
   main.tsx               Entry: loads `@platform`, configures storage, renders the app
 desktop/                 Electron shell: main.cjs (window), preload.cjs (safe bridge), resources/ (app icons)
 public/                  Static files copied into the build (manifest, icons)
+docs/screenshots/        Images used in this README
 index.html               Vite entry (+ redirect to dist/web when opened directly)
 vite.config.ts           Target selection, single-file inlining, service-worker generation
 dist/web/                Built web app (single index.html + sw.js + manifest + icons)
@@ -143,7 +160,7 @@ dist/web/                Built web app (single index.html + sw.js + manifest + i
 ### How platforms plug in
 
 - **The shared code never touches platform APIs.** Saving data, installing, fullscreen and quitting all go through the `Platform` interface in `src/platform/types.ts`. UI code gets it from `usePlatform()`.
-- **Features show up only where they exist.** `install`, `fullscreen` and `quit` are optional. The menu shows **Install App** only when the platform can install itself, and a **Quit** button only when it can close itself (desktop). Settings shows **Fullscreen** only when it's supported.
+- **Features show up only where they exist.** `install`, `fullscreen` and `quit` are optional. The menu shows **Install app** only when the platform can install itself, and a **Quit** button only when it can close itself (desktop). Settings shows **Fullscreen** only when it's supported.
 - **The target is picked at build time.** `vite build --mode <target>` points the `@platform` alias at `src/platform/<target>/` and writes to `dist/<target>/`. Per-target build options, such as whether to generate a service worker, live in the `TARGETS` table in `vite.config.ts`.
 - **Adding a target** means adding `src/platform/<target>/index.ts` that exports a `Platform`, an entry in `TARGETS`, and a `build:<target>` script.
 
@@ -157,13 +174,31 @@ dist/web/                Built web app (single index.html + sw.js + manifest + i
 ## Gameplay details
 
 - 10 × 20 board, plus 2 hidden spawn rows
-- Seven shapes, each with its own colour, dealt by a 7-bag randomizer
+- Seven shapes dealt by a 7-bag randomizer, each with its own paint (Toy box) or dot pattern (Pocket)
 - Rotation in both directions, with wall kicks
-- Ghost piece (can be turned off), next queue of 3
+- Landing guide showing where the piece will fall (can be turned off), and a next-piece preview
 - Lock delay of 500 ms. Moving or rotating resets it, up to 15 times per piece.
 - Score: 100 / 300 / 500 / 800 × level for 1–4 lines, plus 1 point per soft-dropped row and 2 per hard-dropped row
 - Level goes up every 10 lines, and the fall speed follows a curve that gets faster each level
 - Settings: look, sound, volume, landing guide, extra animations, grid, starting level, and fullscreen where supported
-- Menus work like a console: ↑/↓ to move, A (X key) or Enter to select, B or Esc to go back
-- Records (best score, most lines, top level, games played) are saved in LocalStorage
+- Records (best score, most lines, top level, games played) are saved on the device
 - Auto-pauses when the tab is hidden, and respects `prefers-reduced-motion`
+
+## Versions
+
+| Version | What changed |
+| --- | --- |
+| [1.1.0](https://github.com/AnimeshHembram/Blocks-Game-/releases/tag/v1.1.0) | New design with two looks, Pocket and Toy box. Console-style menus, working handheld buttons, and new icons. |
+| [1.0.1](https://github.com/AnimeshHembram/Blocks-Game-/releases/tag/v1.0.1) | Maintenance release: build pipeline update, no changes to the game |
+| [1.0.0](https://github.com/AnimeshHembram/Blocks-Game-/releases/tag/v1.0.0) | First release: web app and Windows desktop app |
+
+## Credits
+
+Fonts are bundled with the game and used under the [SIL Open Font License](https://openfontlicense.org/):
+
+- [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) by Stefie Justprince
+- [DSEG7](https://github.com/keshikan/DSEG) by Keshikan
+- [Alfa Slab One](https://fonts.google.com/specimen/Alfa+Slab+One) by JM Solé
+- [Nunito](https://fonts.google.com/specimen/Nunito) by Vernon Adams
+
+All sounds are generated in code, and all artwork is drawn in code or made for this project.
