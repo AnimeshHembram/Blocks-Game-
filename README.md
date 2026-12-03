@@ -88,6 +88,8 @@ npm run dev          # http://localhost:5173
 | `npm test`          | Run the game-engine unit tests (Vitest)              |
 | `npm run typecheck` | TypeScript only                                      |
 
+> **"Font files not found" when building?** The fonts are npm packages, so run `npm install` after pulling changes that add dependencies, then build again. The build stops on purpose rather than shipping the game without its fonts.
+
 ### Preview without the dev server
 
 `dist/web/index.html` is a **single self-contained file** with the JS and CSS inlined. You can open it in any of these ways:
@@ -148,7 +150,7 @@ src/
     constants.ts         Board size, timings, scoring
     engine.test.ts       Unit tests for the rules
   screens/ components/   SHARED — React UI (menu, settings, game, overlays, on-screen key buttons)
-  styles/                SHARED — fonts (embedded, OFL) and base layout
+  styles/                SHARED — fonts.ts (font files imported from npm and embedded) and base layout
   themes/                The two looks: theme registry, board skins (canvas drawing),
     pocket/ toy/         frames (device / tabletop), stylesheets
   platform/              PER-PLATFORM layer

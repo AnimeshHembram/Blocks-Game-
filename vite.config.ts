@@ -1,9 +1,32 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { createHash } from 'node:crypto';
-import { readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import pkg from './package.json' with { type: 'json' };
+
+/**
+ * Fails fast if a font package is missing (usually: `npm install` hasn't been
+ * run since the fonts were added). Runs before anything is built, so a
+ * previous good build in dist/ is left untouched.
+ */
+function requireFontsPlugin(): Plugin {
+  const fontsFile = resolve(process.cwd(), 'src/styles/fonts.ts');
+  return {
+    name: 'prismfall-require-fonts',
+    async buildStart() {
+      const specs = [...readFileSync(fontsFile, 'utf8').matchAll(/from '([^']+\.woff2)'/g)].map((m) => m[1]);
+      const missing: string[] = [];
+      for (const spec of specs) {
+        const found = await this.resolve(spec, fontsFile);
+        if (!found) missing.push(spec);
+      }
+      if (missing.length) {
+        this.error(`Font files not found:\n  ${missing.join('\n  ')}\nRun "npm install" to install the font packages, then build again.`);
+      }
+    },
+  };
+}
 
 /**
  * Inlines the JS and CSS bundles into dist/index.html so the built game is a
@@ -176,6 +199,7 @@ export default defineConfig(({ mode }) => {
     // Relative base so the build works from any static host, a sub-path, or a local file.
     base: './',
     plugins: [
+      requireFontsPlugin(),
       react(),
       inlineAssetsPlugin(),
       ...(options.serviceWorker ? [serviceWorkerPlugin()] : []),
